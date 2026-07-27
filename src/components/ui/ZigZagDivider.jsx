@@ -99,7 +99,7 @@ export default function WaveDivider({
         style={{
           display: "block",
           width: "100%",
-          height: "clamp(20px, 3.5vw, 44px)", 
+          height: "clamp(12px, 2vw, 24px)", 
           overflow: "visible",
         }}
       >

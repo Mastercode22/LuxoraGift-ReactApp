@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import gsap from "gsap";
 import { FiArrowRight, FiShoppingBag, FiStar } from "react-icons/fi";
 import Container from "../ui/Container";
+import LiquidMetalButton from "../ui/LiquidMetalButton";
 
 /* ─── Product images for the orbit ──────────────────────────────────────── */
 const ORBIT_PRODUCTS = [
@@ -149,10 +150,10 @@ export default function Hero() {
       const H  = stage.offsetHeight;
       const isMobile = W < 768;
 
-      const cx = isMobile ? W * 0.50 : W * 0.54;
-      const cy = isMobile ? H * 0.68 : H * 0.52;
-      const rx = isMobile ? W * 0.44 : W * 0.40;
-      const ry = isMobile ? H * 0.16 : H * 0.32;
+      const cx = isMobile ? W * 0.50 : W * 0.67;
+      const cy = isMobile ? H * 0.65 : H * 0.50;
+      const rx = isMobile ? W * 0.40 : W * 0.26;
+      const ry = isMobile ? H * 0.16 : H * 0.26;
 
       const els = stage.querySelectorAll(".bloom");
       els.forEach((el, i) => {
@@ -163,26 +164,24 @@ export default function Hero() {
         const depth = Math.sin(a);
         const t     = (depth + 1) / 2;
 
-        const baseSize = (isMobile ? (90 + 110 * t) : (96 + 144 * t)) * (ORBIT_PRODUCTS[i].scale || 1);
-        const blur     = (1 - t) * (isMobile ? 4 : 7);
-        const bright   = 0.35 + 0.65 * t;
-        const opac     = isMobile ? (0.08 + 0.34 * t) : (0.10 + 0.50 * t);
+        const baseSize = (isMobile ? 100 : 150) * (ORBIT_PRODUCTS[i].scale || 1);
+        const blur     = (1 - t) * (isMobile ? 1.5 : 3);
+        const bright   = 0.75 + 0.25 * t;
+        const opac     = isMobile ? (0.50 + 0.50 * t) : (0.40 + 0.60 * t);
 
-        const scaleVal = isMobile
-          ? (0.55 + 0.45 * Math.sin(t * Math.PI * 0.82))
-          : (0.4 + 0.85 * Math.sin(t * Math.PI * 0.82));
+        const scaleVal = 0.85 + 0.25 * t;
 
         const z = depth > 0.25
           ? 20 + Math.round(t * 12)
           : Math.round(t * 8);
 
         const shadow = depth > 0.1
-          ? `0 ${(10 * t).toFixed(0)}px ${(30 * t).toFixed(0)}px rgba(0,0,0,0.40),` +
-            `0 0 0 ${(2.5 * t).toFixed(1)}px rgba(139,92,246,0.22)`
+          ? `0 ${(10 * t).toFixed(0)}px ${(30 * t).toFixed(0)}px rgba(0,0,0,0.50),` +
+            `0 0 0 ${(2 * t).toFixed(1)}px rgba(108,77,255,0.30)`
           : "none";
 
         const border = t > 0.5
-          ? `${(2.2 * t).toFixed(1)}px solid rgba(139,92,246,0.28)`
+          ? `${(2 * t).toFixed(1)}px solid rgba(108,77,255,0.35)`
           : "none";
 
         Object.assign(el.style, {
@@ -254,24 +253,24 @@ export default function Hero() {
         style={{ width: 380, height: 380, top: "40%", left: "40%",
           background: "radial-gradient(circle, rgba(201,164,74,0.10) 0%, transparent 70%)" }} />
 
-      {/* ── Orbit ring (decorative ellipse guide) ───────────────────────── */}
-      <div aria-hidden="true" className="absolute pointer-events-none"
+      {/* ── Orbit ring (decorative ellipse guide matching exact orbit path) ───────────────────────── */}
+      <div aria-hidden="true" className="absolute pointer-events-none hidden md:block"
         style={{
-          left: "54%", top: "52%",
-          width: "80%", height: "64%",
+          left: "67%", top: "50%",
+          width: "52%", height: "52%",
           transform: "translate(-50%, -50%)",
           borderRadius: "50%",
-          border: "1px solid rgba(139,92,246,0.20)",
-          boxShadow: "0 0 80px rgba(139,92,246,0.10), inset 0 0 80px rgba(139,92,246,0.05)",
+          border: "1.5px dashed rgba(139,92,246,0.30)",
+          boxShadow: "0 0 80px rgba(139,92,246,0.15), inset 0 0 80px rgba(139,92,246,0.08)",
         }}
       />
-      <div aria-hidden="true" className="absolute pointer-events-none"
+      <div aria-hidden="true" className="absolute pointer-events-none hidden md:block"
         style={{
-          left: "54%", top: "52%",
-          width: "74%", height: "58%",
+          left: "67%", top: "50%",
+          width: "48%", height: "48%",
           transform: "translate(-50%, -50%)",
           borderRadius: "50%",
-          border: "1px solid rgba(201,164,74,0.08)",
+          border: "1px solid rgba(201,164,74,0.15)",
         }}
       />
 
@@ -307,7 +306,7 @@ export default function Hero() {
       <Container
         className="relative flex items-start md:items-center pt-8 md:pt-0"
         style={{
-          zIndex: 15,
+          zIndex: 30,
           minHeight: "calc(78vh - clamp(72px, 8vw, 86px))",
           paddingBottom: "clamp(30px, 4vw, 44px)",
         }}
@@ -316,8 +315,8 @@ export default function Hero() {
           initial={{ opacity: 0, y: 36 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.0, ease }}
-          className="flex flex-col"
-          style={{ gap: "clamp(18px, 2.8vw, 28px)", maxWidth: 560 }}
+          className="flex flex-col w-full md:w-[32%] md:max-w-[34%]"
+          style={{ gap: "clamp(18px, 2.8vw, 28px)" }}
         >
 
 
@@ -361,22 +360,14 @@ export default function Hero() {
 
           {/* CTA buttons */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <motion.button
-              whileHover={{ scale: 1.04, y: -2 }}
-              whileTap={{ scale: 0.97 }}
-              className="inline-flex items-center gap-2 font-bold text-white rounded-full transition-all duration-300"
-              style={{
-                background: "linear-gradient(135deg, #7C3AED, #8B5CF6)",
-                fontSize: 12.5,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                padding: "14px 30px",
-                boxShadow: "0 8px 28px rgba(139,92,246,0.45), 0 0 0 1px rgba(139,92,246,0.3)",
+            <LiquidMetalButton
+              onClick={() => {
+                const el = document.getElementById('shop');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
             >
-              <FiShoppingBag size={14} />
               Shop Now
-            </motion.button>
+            </LiquidMetalButton>
           </div>
 
         </motion.div>

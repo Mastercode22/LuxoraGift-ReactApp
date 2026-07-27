@@ -1,49 +1,54 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { FreeMode } from "swiper/modules";
-import { gsap } from "gsap";
-import { FiChevronRight, FiStar, FiHeart, FiShare2, FiMinus, FiPlus, FiTruck, FiShield, FiClock, FiGift, FiCheck } from "react-icons/fi";
+import { 
+  ChevronRight, 
+  Star, 
+  Heart, 
+  Share2, 
+  Minus, 
+  Plus, 
+  Truck, 
+  ShieldCheck, 
+  Clock, 
+  Gift, 
+  Check,
+  ShoppingBag,
+  ArrowRight
+} from "lucide-react";
 import { products } from "../data/products";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import Container from "../components/ui/Container";
 import CloudinaryImage from "../components/ui/CloudinaryImage";
 import ProductCard from "../components/home/ProductCard";
-const ease = [0.22, 1, 0.36, 1];
+
 export default function Product() {
-  
-const {
-    slug
-  } = useParams();
+  const { slug } = useParams();
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selections, setSelections] = useState({});
   const [activeTab, setActiveTab] = useState("description");
   const [justAdded, setJustAdded] = useState(false);
-  const imageRef = useRef(null);
-  const blob1Ref = useRef(null);
-  const blob2Ref = useRef(null);
-  const {
-    addItem,
-    openCart
-  } = useCart();
-  const {
-    toggle,
-    isWishlisted
-  } = useWishlist();
+  const [copiedShare, setCopiedShare] = useState(false);
 
-  // Scroll to top and reset state
+  // 3D Perspective Tilt for Main Product Image Stage
+  const [rotateX, setRotateX] = useState(0);
+  const [rotateY, setRotateY] = useState(0);
+  const imageStageRef = useRef(null);
+
+  const { addItem, openCart } = useCart();
+  const { toggle, isWishlisted } = useWishlist();
+
   useEffect(() => {
-    const found = products.find(p => p.slug === slug || p.id === slug);
+    const found = products.find((p) => p.slug === slug || p.id === slug);
     if (found) {
       setProduct(found);
       setActiveImage(0);
       setQuantity(1);
       const initialSelections = {};
-      found.options?.forEach(opt => {
+      found.options?.forEach((opt) => {
         initialSelections[opt.name] = opt.choices[0];
       });
       setSelections(initialSelections);
@@ -51,522 +56,438 @@ const {
     }
   }, [slug]);
 
-  // GSAP Floating Blobs
-  useEffect(() => {
-    if (blob1Ref.current && blob2Ref.current) {
-      gsap.to(blob1Ref.current, {
-        y: "random(-20, 20)",
-        x: "random(-20, 20)",
-        rotation: "random(-10, 10)",
-        duration: 4,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut"
-      });
-      gsap.to(blob2Ref.current, {
-        y: "random(-30, 30)",
-        x: "random(-30, 30)",
-        rotation: "random(-15, 15)",
-        duration: 5,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-        delay: 1
-      });
-    }
-  }, [product]);
+  const handleStageMouseMove = (e) => {
+    if (!imageStageRef.current) return;
+    const rect = imageStageRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    setRotateX(-y / 15);
+    setRotateY(x / 15);
+  };
+
+  const handleStageMouseLeave = () => {
+    setRotateX(0);
+    setRotateY(0);
+  };
+
   if (!product) {
-    return <div className="pt-40 pb-24 text-center min-h-[60vh] flex flex-col items-center justify-center bg-section">
-        <h1 className="text-3xl font-serif text-ink mb-4">Product Not Fou</h1>
-        <Link to="/#shop" className="btn-primary">Return To Shop</Link>
-      </div>;
+    return (
+      <div className="pt-40 pb-24 text-center min-h-[60vh] flex flex-col items-center justify-center bg-surface dark:bg-[#0F0F11] text-ink dark:text-white">
+        <h1 className="text-3xl font-serif text-ink dark:text-white mb-4">Product Not Found</h1>
+        <Link to="/shop" className="px-8 py-3 bg-gradient-to-r from-[#6C4DFF] to-[#A855F7] text-white font-bold rounded-2xl shadow-lg">
+          Return To Luxury Collection
+        </Link>
+      </div>
+    );
   }
+
   const liked = isWishlisted(product.id);
-  const discount = product.oldPrice && product.oldPrice > product.price ? Math.round(100 - product.price / product.oldPrice * 100) : null;
+  const discount = product.oldPrice && product.oldPrice > product.price
+    ? Math.round(100 - (product.price / product.oldPrice) * 100)
+    : null;
+
   const handleAddToCart = () => {
     for (let i = 0; i < quantity; i++) {
       addItem(product);
     }
     setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1500);
+    setTimeout(() => setJustAdded(false), 2000);
   };
+
   const handleBuyNow = () => {
     handleAddToCart();
     openCart();
   };
-  const TABS = [{
-    id: "description",
-    label: "Description"
-  }, {
-    id: "specifications",
-    label: "Specifications"
-  }, {
-    id: "shipping",
-    label: "Shipping"
-  }, {
-    id: "returns",
-    label: "Returns"
-  }];
 
-  // GSAP Mouse Parallax
-  const handleMouseMove = e => {
-    if (!imageRef.current) return;
-    const {
-      left,
-      top,
-      width,
-      height
-    } = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - left) / width - 0.5;
-    const y = (e.clientY - top) / height - 0.5;
-    gsap.to(imageRef.current, {
-      x: x * -25,
-      y: y * -25,
-      scale: 1.05,
-      duration: 0.6,
-      ease: "power2.out"
-    });
+  const handleShare = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2000);
+    }
   };
-  const handleMouseLeave = () => {
-    if (!imageRef.current) return;
-    gsap.to(imageRef.current, {
-      x: 0,
-      y: 0,
-      scale: 1,
-      duration: 1,
-      ease: "power2.out"
-    });
-  };
-  const relatedProducts = products.filter(p => p.id !== product.id).slice(0, 4);
-  return <div className="bg-section">
-      <Container>
-        {/* Breathing room below navbar */}
-        <div className="pt-[140px] pb-6">
-          <nav className="flex items-center gap-2" style={{
-          fontSize: 11.5,
-          color: "var(--color-text-muted)",
-          textTransform: "uppercase",
-          letterSpacing: "0.15em",
-          fontWeight: 700
-        }}>
-            <Link to="/" className="hover:text-primary transition-colors">Home</Link>
-            <FiChevronRight size={10} />
-            <Link to="/#shop" className="hover:text-primary transition-colors">{product.category}</Link>
-            <FiChevronRight size={10} />
-            <span className="text-ink truncate max-w-[150px] sm:max-w-none">{product.name}</span>
-          </nav>
+
+  const TABS = [
+    { id: "description", label: "Description" },
+    { id: "specifications", label: "Specifications" },
+    { id: "shipping", label: "Express Shipping" },
+    { id: "returns", label: "Vault Returns" },
+  ];
+
+  const relatedProducts = products
+    .filter((p) => p.id !== product.id && p.category === product.category)
+    .slice(0, 4);
+
+  const galleryImages = product.gallery || [product.image];
+
+  return (
+    <div className="pt-[110px] pb-28 min-h-screen bg-gradient-to-b from-[#F8F9FA] via-[#F1F2F6] to-[#F8F9FA] dark:from-[#0F0F11] dark:via-[#1B1B25] dark:to-[#0F0F11] text-ink dark:text-white relative selection:bg-[#6C4DFF] selection:text-white transition-colors duration-500">
+      {/* Background ambient glowing particles/orbs */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute top-1/4 left-10 w-96 h-96 bg-[#2D1B69]/10 dark:bg-[#2D1B69]/30 rounded-full blur-[130px] animate-floatySlow" />
+        <div className="absolute top-2/3 right-10 w-[30rem] h-[30rem] bg-[#6C4DFF]/10 dark:bg-[#6C4DFF]/15 rounded-full blur-[150px] animate-floaty" />
+        <div className="absolute bottom-10 left-1/3 w-80 h-80 bg-[#A855F7]/10 rounded-full blur-[110px]" />
+      </div>
+
+      <Container className="relative z-10">
+        {/* Breadcrumb Navigation */}
+        <div className="flex items-center gap-2 text-xs font-semibold text-ink/50 dark:text-white/50 mb-8 uppercase tracking-widest">
+          <Link to="/" className="hover:text-ink dark:hover:text-white transition-colors">Home</Link>
+          <ChevronRight size={14} />
+          <Link to="/shop" className="hover:text-ink dark:hover:text-white transition-colors">Shop</Link>
+          <ChevronRight size={14} />
+          <span className="text-[#6C4DFF] dark:text-[#FFD166]">{product.category}</span>
         </div>
 
-        {/* ── Top Layout (55/45 Split) ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-12 lg:gap-20 xl:gap-28 mb-32">
+        {/* Product Grid: Left Image Stage + Right Details */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start mb-20">
           
-          {/* Left Column: Gallery (Dominates) */}
-          <div className="relative flex flex-col-reverse md:flex-row gap-5 lg:sticky lg:top-[120px] h-fit">
-            
-            {/* GSAP Decorative Background Blobs */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10 rounded-[32px]">
-               <div ref={blob1Ref} className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary rounded-full mix-blend-screen filter blur-[100px] opacity-10"></div>
-               <div ref={blob2Ref} className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-primary rounded-full mix-blend-screen filter blur-[120px] opacity-10"></div>
-            </div>
-
-            {/* Vertical Thumbnails (Desktop) */}
-            <div className="hidden md:flex flex-col gap-4 w-[100px] shrink-0">
-              {product.gallery?.map((img, i) => <button key={i} onClick={() => setActiveImage(i)} className="relative aspect-[4/5] rounded-[20px] overflow-hidden bg-surface transition-all duration-400 group" style={{
-              boxShadow: activeImage === i ? "0 0 0 2px var(--color-primary)" : "0 0 0 1px var(--color-border)",
-              opacity: activeImage === i ? 1 : 0.65
-            }}>
-                  <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-110">
-                    <CloudinaryImage src={img} aspect="h-full" />
-                  </div>
-                </button>)}
-            </div>
-
-            {/* Horizontal Thumbnails (Mobile) */}
-            <div className="md:hidden mt-2 w-full">
-              <Swiper slidesPerView="auto" spaceBetween={12} freeMode modules={[FreeMode]}>
-                {product.gallery?.map((img, i) => <SwiperSlide key={i} style={{
-                width: 85
-              }}>
-                     <button onClick={() => setActiveImage(i)} className="relative aspect-[4/5] w-full rounded-[18px] overflow-hidden bg-surface transition-all duration-400" style={{
-                  boxShadow: activeImage === i ? "0 0 0 2px var(--color-primary)" : "0 0 0 1px var(--color-border)",
-                  opacity: activeImage === i ? 1 : 0.65
-                }}>
-                      <CloudinaryImage src={img} aspect="h-full" />
-                    </button>
-                  </SwiperSlide>)}
-              </Swiper>
-            </div>
-
-            {/* Main Image */}
-            <div className="flex-1 bg-surface rounded-[32px] overflow-hidden relative group cursor-crosshair" style={{
-            aspectRatio: "4/5",
-            boxShadow: "0 24px 64px -16px rgba(0,0,0,0.5), inset 0 0 0 1px var(--color-border)"
-          }} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
-              <AnimatePresence mode="wait">
-                <motion.div key={activeImage} initial={{
-                opacity: 0,
-                scale: 0.98
-              }} animate={{
-                opacity: 1,
-                scale: 1
-              }} exit={{
-                opacity: 0
-              }} transition={{
-                duration: 0.6,
-                ease
-              }} className="absolute inset-0 flex items-center justify-center p-4">
-                  <div ref={activeImage === 0 ? imageRef : null} className="w-full h-full will-change-transform">
-                    <CloudinaryImage src={product.gallery?.[activeImage] || product.image} aspect="h-full" className="object-cover rounded-[24px]" />
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* Right Column: Details */}
-          <div className="flex flex-col pt-2 lg:pt-8 pb-32 lg:pb-0">
-            {/* Brand + Category */}
-            <div className="flex items-center gap-3 mb-4">
-              <span style={{
-              fontSize: 11.5,
-              fontWeight: 700,
-              letterSpacing: "0.2em",
-              textTransform: "uppercase",
-              color: "var(--color-primary)"
-            }}>
-                {product.brand || product.category}
-              </span>
-              {product.brand && <>
-                  <span style={{
-                color: "var(--color-border)",
-                fontSize: 14
-              }}>·</span>
-                  <span style={{
-                fontSize: 11,
-                fontWeight: 600,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                color: "var(--color-text-muted)"
-              }}>
-                    {product.category}
-                  </span>
-                </>}
-            </div>
-            
-            {/* Title */}
-            <h1 className="text-ink font-bold leading-[1.1] tracking-tight mb-6" style={{
-            fontSize: "clamp(36px, 4.5vw, 52px)"
-          }}>
-              {product.name}
-            </h1>
-
-            {/* Rating */}
-            <div className="flex items-center gap-3 mb-8">
-              <div className="flex items-center gap-[3px]">
-                {Array.from({
-                length: 5
-              }).map((_, i) => <FiStar key={i} size={15} className={`text-primary ${i < Math.round(product.rating) ? "fill-current" : "opacity-20"}`} />)}
-              </div>
-              <span style={{
-              fontSize: 15,
-              color: "var(--color-text-muted)",
-              fontWeight: 500
-            }}>{product.rating} ({product.reviews}"Reviews"</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-line mx-2" />
-              <span className="stock-chip" style={{
-              fontSize: 12,
-              padding: "6px 12px"
-            }}>{product.stock}</span>
-            </div>
-
-            {/* Price */}
-            <div className="flex items-baseline gap-4 mb-10">
-              <span style={{
-              fontSize: 40,
-              fontWeight: 800,
-              color: "var(--color-text-primary)",
-              letterSpacing: "-0.04em",
-              lineHeight: 1
-            }}>
-                ${product.price}
-              </span>
-              {product.oldPrice && <span style={{
-              fontSize: 20,
-              color: "var(--color-text-muted)",
-              textDecoration: "line-through",
-              fontWeight: 500
-            }}>
-                  ${product.oldPrice}
-                </span>}
-              {discount && <span style={{
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: "0.1em",
-              textTransform: "uppercase",
-              color: "var(--color-primary)",
-              background: "rgba(255,203,116,0.1)",
-              borderRadius: 99,
-              padding: "6px 14px",
-              marginLeft: "auto"
-            }}>"Save"{discount}%
-                </span>}
-            </div>
-
-            {/* Description */}
-            <p style={{
-            fontSize: 18,
-            color: "var(--color-text-muted)",
-            lineHeight: 1.8,
-            fontWeight: 300,
-            marginBottom: 40
-          }}>
-              {product.description}
-            </p>
-
-            {/* Options */}
-            {product.options?.map(opt => <div key={opt.name} className="mb-8">
-                <div className="flex items-center justify-between mb-4">
-                  <span style={{
-                fontSize: 14,
-                fontWeight: 700,
-                color: "var(--color-text-primary)",
-                letterSpacing: "0.05em",
-                textTransform: "uppercase"
-              }}>{opt.name}</span>
-                  <span style={{
-                fontSize: 14,
-                color: "var(--color-primary)",
-                fontWeight: 500
-              }}>{selections[opt.name]}</span>
+          {/* ── LEFT COLUMN: 3D STAGE & GALLERY ────────────────────────── */}
+          <div className="lg:col-span-6 space-y-6">
+            {/* 3D Perspective Main Image Stage */}
+            <div className="perspective-1000">
+              <motion.div
+                ref={imageStageRef}
+                onMouseMove={handleStageMouseMove}
+                onMouseLeave={handleStageMouseLeave}
+                style={{
+                  rotateX,
+                  rotateY,
+                  transformStyle: "preserve-3d",
+                }}
+                transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                className="neumorphic-card rounded-[36px] p-6 sm:p-8 relative overflow-hidden border border-line dark:border-white/20 aspect-square flex items-center justify-center group cursor-crosshair"
+              >
+                {/* Background Ambient Aura */}
+                <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-br from-[#FFD166]/15 via-[#A855F7]/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+                
+                {/* Badges */}
+                <div className="absolute top-6 left-6 z-20 flex flex-col gap-2 pointer-events-none">
+                  {discount && (
+                    <span className="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#EF4444] text-white shadow-lg tracking-wider uppercase border border-white/20">
+                      −{discount}% VIP OFF
+                    </span>
+                  )}
+                  {product.badge && (
+                    <span className="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-gradient-to-r from-[#FFD166] to-[#F59E0B] text-black shadow-lg tracking-wider uppercase">
+                      {product.badge}
+                    </span>
+                  )}
                 </div>
-                <div className="flex flex-wrap gap-3">
-                  {opt.choices.map(choice => {
-                const isSelected = selections[opt.name] === choice;
-                return <button key={choice} onClick={() => setSelections(s => ({
-                  ...s,
-                  [opt.name]: choice
-                }))} className="relative px-6 py-4 rounded-[16px] transition-all duration-400 group overflow-hidden" style={{
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: isSelected ? "var(--color-primary)" : "var(--color-text-muted)",
-                  background: isSelected ? "rgba(255,203,116,0.05)" : "var(--color-surface)",
-                  boxShadow: isSelected ? "none" : "inset 0 0 0 1px var(--color-border)"
-                }}>
-                        {choice}
-                        {isSelected && <motion.div layoutId={`pill-${opt.name}`} className="absolute inset-0 rounded-[16px] border-[2px] border-primary pointer-events-none" transition={{
-                    type: "spring",
-                    stiffness: 400,
-                    damping: 30
-                  }} />}
-                        {!isSelected && <div className="absolute inset-0 rounded-[16px] border-[2px] border-primary opacity-0 group-hover:opacity-20 transition-opacity duration-300 pointer-events-none" />}
-                      </button>;
-              })}
-                </div>
-              </div>)}
 
-            {/* Actions Row */}
-            <div className="flex flex-wrap items-center gap-4 mt-6 mb-12">
-              {/* Quantity */}
-              <div className="flex items-center justify-between bg-surface rounded-[20px] px-3 border border-line/10" style={{
-              height: 64,
-              width: 140
-            }}>
-                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="w-12 h-12 flex items-center justify-center text-ink/60 hover:text-primary transition-colors hover:scale-110 active:scale-95">
-                  <FiMinus size={16} />
+                {/* Wishlist Floating Glass Action Button */}
+                <button
+                  onClick={() => toggle(product)}
+                  className={`absolute top-6 right-6 z-20 w-12 h-12 rounded-full backdrop-blur-xl border border-line dark:border-white/20 flex items-center justify-center transition-all duration-300 shadow-xl ${
+                    liked
+                      ? "bg-[#EC4899] text-white shadow-[0_0_20px_rgba(236,72,153,0.5)] scale-110"
+                      : "bg-surface/80 dark:bg-black/60 text-ink/80 dark:text-white/80 hover:text-ink dark:hover:text-white"
+                  }`}
+                  title={liked ? "Remove from Wishlist" : "Save to Wishlist"}
+                >
+                  <Heart size={20} className={liked ? "fill-current" : ""} />
                 </button>
-                <span className="font-semibold text-ink w-8 text-center" style={{
-                fontSize: 18
-              }}>{quantity}</span>
-                <button onClick={() => setQuantity(quantity + 1)} className="w-12 h-12 flex items-center justify-center text-ink/60 hover:text-primary transition-colors hover:scale-110 active:scale-95">
-                  <FiPlus size={16} />
-                </button>
-              </div>
 
-              {/* Add to Bag (Desktop) */}
-              <button onClick={handleAddToCart} className={`hidden md:flex flex-1 relative overflow-hidden items-center justify-center gap-3 h-[64px] rounded-[20px] transition-all duration-500 uppercase font-bold tracking-[0.15em] text-[13px] group ${justAdded ? "bg-success text-ink shadow-[0_12px_32px_rgba(0,200,83,0.35)]" : "bg-primary text-section hover:-translate-y-1 shadow-[0_12px_32px_rgba(255,203,116,0.25)]"}`}>
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-shimmerSlide" />
-                 <AnimatePresence mode="wait" initial={false}>
-                  {justAdded ? <motion.span key="c" className="flex items-center gap-2" initial={{
-                  scale: 0
-                }} animate={{
-                  scale: 1
-                }}><FiCheck size={18} />Added</motion.span> : <motion.span key="b" className="flex items-center gap-2" initial={{
-                  scale: 0.8,
-                  opacity: 0
-                }} animate={{
-                  scale: 1,
-                  opacity: 1
-                }}>Add To Bag</motion.span>}
+                {/* Main Product Image */}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeImage}
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.94 }}
+                    transition={{ duration: 0.4 }}
+                    className="w-full h-full flex items-center justify-center p-4"
+                  >
+                    <CloudinaryImage
+                      src={galleryImages[activeImage] || product.image}
+                      alt={product.name}
+                      aspect="h-full"
+                      className="object-cover rounded-[28px] shadow-2xl max-h-full"
+                    />
+                  </motion.div>
                 </AnimatePresence>
-              </button>
-
-              {/* Wishlist */}
-              <motion.button onClick={() => toggle(product)} whileTap={{
-              scale: 0.9
-            }} className={`w-[64px] h-[64px] flex items-center justify-center rounded-[20px] transition-all duration-400 shadow-sm ${liked ? "bg-primary text-section shadow-[0_8px_24px_rgba(255,203,116,0.3)]" : "bg-surface border border-line/10 text-ink/50 hover:border-primary hover:text-primary"}`}>
-                <motion.div animate={liked ? {
-                scale: [1, 1.2, 1]
-              } : {}} transition={{
-                duration: 0.3
-              }}>
-                  <FiHeart size={22} className={liked ? "fill-current" : ""} />
-                </motion.div>
-              </motion.button>
+              </motion.div>
             </div>
 
-            {/* Buy Now Full Width */}
-            <button onClick={handleBuyNow} className="hidden md:block w-full h-[64px] rounded-[20px] bg-surface text-section font-bold uppercase tracking-[0.15em] text-[13px] transition-all duration-400 hover:-translate-y-1 mb-12 shadow-[0_12px_32px_rgba(0,0,0,0.5)]">Buy It Now</button>
+            {/* Thumbnail Gallery Carousel */}
+            {galleryImages.length > 1 && (
+              <div className="flex items-center gap-4 overflow-x-auto pb-2 custom-scrollbar">
+                {galleryImages.map((img, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setActiveImage(idx)}
+                    className={`relative w-22 h-22 rounded-2xl overflow-hidden shrink-0 neumorphic-card border-2 transition-all duration-300 p-1 ${
+                      activeImage === idx
+                        ? "border-[#6C4DFF] shadow-[0_0_20px_rgba(108,77,255,0.4)] scale-105"
+                        : "border-line dark:border-white/10 opacity-60 hover:opacity-100"
+                    }`}
+                  >
+                    <img src={img} alt={`Thumbnail ${idx}`} className="w-full h-full object-cover rounded-xl" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
-            {/* Glassmorphism Delivery Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-12">
-              {[{
-              icon: FiClock,
-              title: "Same Day Delivery",
-              sub: "Order before 2 PM"
-            }, {
-              icon: FiTruck,
-              title: "Climate Controlled",
-              sub: "Arrives pristine"
-            }, {
-              icon: FiGift,
-              title: "Free Wrapping",
-              sub: "Signature packaging"
-            }, {
-              icon: FiShield,
-              title: "Secure Payment",
-              sub: "256-bit encryption"
-            }].map((card, i) => <div key={i} className="group relative flex items-start gap-4 p-5 rounded-[24px] overflow-hidden transition-transform duration-400 hover:-translate-y-1 cursor-default" style={{
-              background: "rgba(255,255,255,0.03)",
-              backdropFilter: "blur(12px)",
-              border: "1px solid var(--color-border)"
-            }}>
-                  <div className="absolute inset-0 bg-surface/5 opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
-                  <div className="mt-1 w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <card.icon size={18} />
-                  </div>
-                  <div className="flex flex-col gap-1 relative z-10">
-                    <span style={{
-                  fontSize: 14,
-                  fontWeight: 700,
-                  color: "var(--color-text-primary)"
-                }}>{card.title}</span>
-                    <span style={{
-                  fontSize: 13,
-                  color: "var(--color-text-muted)",
-                  lineHeight: 1.4
-                }}>{card.sub}</span>
-                  </div>
-                </div>)}
+          {/* ── RIGHT COLUMN: LUXURY PRODUCT DETAILS ─────────────────────── */}
+          <div className="lg:col-span-6 neumorphic-card rounded-[36px] p-8 sm:p-10 border border-line dark:border-white/10 space-y-8">
+            
+            {/* Header Brand & Category */}
+            <div>
+              <div className="flex items-center gap-3 mb-3">
+                <span className="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-widest bg-[#6C4DFF]/20 text-[#6C4DFF] border border-[#6C4DFF]/30">
+                  {product.brand || product.category || "Luxora Exclusive"}
+                </span>
+                <span className="text-ink/50 dark:text-white/40 text-xs font-mono">SKU: {product.sku || "LUX-9041"}</span>
+              </div>
+
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif italic text-ink dark:text-white leading-tight tracking-wide mb-4">
+                {product.name}
+              </h1>
+
+              {/* Rating & Stock */}
+              <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
+                <div className="flex items-center gap-1 bg-black/5 dark:bg-black/40 px-3 py-1.5 rounded-xl border border-line dark:border-white/10">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      size={14}
+                      className={`${i < Math.round(product.rating || 5) ? "text-[#FFD166] fill-current" : "text-ink/20 dark:text-white/20"}`}
+                    />
+                  ))}
+                  <span className="text-ink dark:text-white font-bold ml-1.5">{product.rating || 5.0}</span>
+                  <span className="text-ink/50 dark:text-white/40 font-normal">({product.reviews || 24} Reviews)</span>
+                </div>
+
+                <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+                  <Check size={14} /> In Vault Stock ({product.stock || "In Stock"})
+                </span>
+              </div>
             </div>
 
-            {/* Share & SKU */}
-            <div className="flex items-center justify-between pt-8 border-t border-line">
-              <span style={{
-              fontSize: 14,
-              color: "var(--color-text-muted)"
-            }}>Sku<span className="font-mono text-ink">{product.sku}</span></span>
-              <button className="flex items-center gap-2 text-ink/60 hover:text-primary transition-colors" style={{
-              fontSize: 14,
-              fontWeight: 600
-            }}>
-                <FiShare2 size={16} />Share</button>
+            {/* Price Tag */}
+            <div className="p-6 rounded-[24px] bg-black/5 dark:bg-black/40 border border-line dark:border-white/10 flex items-baseline justify-between">
+              <div>
+                <p className="text-ink/60 dark:text-white/50 text-xs uppercase tracking-wider font-medium mb-1">VIP Luxury Price</p>
+                <div className="flex items-baseline gap-3">
+                  <span className="text-4xl sm:text-5xl font-extrabold text-ink dark:text-white tracking-tight">
+                    ${product.price}
+                  </span>
+                  {product.oldPrice && (
+                    <span className="text-xl text-ink/40 dark:text-white/40 line-through font-semibold">
+                      ${product.oldPrice}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {discount && (
+                <div className="text-right">
+                  <span className="text-xs font-bold text-[#D97706] dark:text-[#FFD166] uppercase tracking-widest bg-[#FFD166]/20 px-3 py-1.5 rounded-full border border-[#FFD166]/30">
+                    Save ${(product.oldPrice - product.price).toFixed(2)}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Options Selection */}
+            {product.options && product.options.map((opt) => (
+              <div key={opt.name} className="space-y-3">
+                <div className="flex justify-between text-xs font-bold uppercase tracking-wider">
+                  <span className="text-ink/80 dark:text-white/80">{opt.name}</span>
+                  <span className="text-[#6C4DFF] dark:text-[#FFD166]">{selections[opt.name]}</span>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5">
+                  {opt.choices.map((choice) => {
+                    const isSelected = selections[opt.name] === choice;
+                    return (
+                      <button
+                        key={choice}
+                        onClick={() => setSelections((prev) => ({ ...prev, [opt.name]: choice }))}
+                        className={`px-5 py-2.5 rounded-2xl text-xs font-bold tracking-wide transition-all ${
+                          isSelected
+                            ? "bg-gradient-to-r from-[#6C4DFF] to-[#A855F7] text-white shadow-[0_4px_20px_rgba(108,77,255,0.4)] scale-105 border border-white/20"
+                            : "bg-black/5 dark:bg-black/40 text-ink/70 dark:text-white/70 hover:text-ink dark:hover:text-white border border-line dark:border-white/10 hover:border-[#6C4DFF]/40"
+                        }`}
+                      >
+                        {choice}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+
+            {/* Quantity Selector & Action Buttons */}
+            <div className="space-y-4 pt-2">
+              <div className="flex flex-col sm:flex-row items-center gap-4">
+                {/* Quantity Box */}
+                <div className="flex items-center justify-between bg-black/5 dark:bg-black/40 rounded-2xl border border-line dark:border-white/10 p-1.5 w-full sm:w-36 shrink-0">
+                  <button
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    className="w-10 h-10 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 text-ink/80 dark:text-white/80 hover:text-ink dark:hover:text-white flex items-center justify-center font-bold text-lg transition-colors"
+                  >
+                    <Minus size={16} />
+                  </button>
+                  <span className="text-base font-extrabold text-ink dark:text-white">{quantity}</span>
+                  <button
+                    onClick={() => setQuantity(quantity + 1)}
+                    className="w-10 h-10 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 text-ink/80 dark:text-white/80 hover:text-ink dark:hover:text-white flex items-center justify-center font-bold text-lg transition-colors"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
+
+                {/* Add to Bag Button */}
+                <button
+                  onClick={handleAddToCart}
+                  className={`flex-1 w-full py-4 rounded-2xl font-bold text-xs sm:text-sm tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-2.5 shadow-lg ${
+                    justAdded
+                      ? "bg-emerald-500 text-white shadow-emerald-500/40 scale-[1.02]"
+                      : "bg-gradient-to-r from-[#6C4DFF] via-[#A855F7] to-[#FFD166] text-white hover:opacity-95 hover:scale-[1.01] shadow-[0_8px_30px_rgba(108,77,255,0.4)]"
+                  }`}
+                >
+                  {justAdded ? (
+                    <>
+                      <Check size={18} /> Added to Shopping Bag
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag size={18} /> Add To Shopping Bag
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Buy Now Button & Share */}
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={handleBuyNow}
+                  className="flex-1 py-3.5 rounded-2xl bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 border border-line dark:border-white/20 text-ink dark:text-white font-bold text-xs uppercase tracking-widest transition-all duration-300 shadow-md hover:scale-[1.01]"
+                >
+                  Instant VIP Checkout
+                </button>
+
+                <button
+                  onClick={handleShare}
+                  className="px-5 py-3.5 rounded-2xl bg-black/5 dark:bg-black/40 hover:bg-black/10 dark:hover:bg-black/60 border border-line dark:border-white/10 text-ink/80 dark:text-white/80 hover:text-ink dark:hover:text-white text-xs font-bold transition-all flex items-center gap-2"
+                  title="Share Item"
+                >
+                  <Share2 size={16} />
+                  {copiedShare ? "Link Copied!" : "Share"}
+                </button>
+              </div>
+            </div>
+
+            {/* VIP Trust Badges */}
+            <div className="grid grid-cols-2 gap-3 pt-6 border-t border-line dark:border-white/10 text-xs">
+              <div className="bg-black/5 dark:bg-black/30 p-3.5 rounded-2xl border border-line dark:border-white/10 flex items-center gap-3">
+                <Truck size={18} className="text-[#6C4DFF] shrink-0" />
+                <div>
+                  <p className="text-ink dark:text-white font-bold">Express Vault Shipping</p>
+                  <p className="text-ink/50 dark:text-white/50 text-[10px]">Fully insured & tracked</p>
+                </div>
+              </div>
+
+              <div className="bg-black/5 dark:bg-black/30 p-3.5 rounded-2xl border border-line dark:border-white/10 flex items-center gap-3">
+                <ShieldCheck size={18} className="text-[#A855F7] shrink-0" />
+                <div>
+                  <p className="text-ink dark:text-white font-bold">Certificate of Authenticity</p>
+                  <p className="text-ink/50 dark:text-white/50 text-[10px]">100% Genuine Luxora item</p>
+                </div>
+              </div>
+
+              <div className="bg-black/5 dark:bg-black/30 p-3.5 rounded-2xl border border-line dark:border-white/10 flex items-center gap-3">
+                <Clock size={18} className="text-[#D97706] dark:text-[#FFD166] shrink-0" />
+                <div>
+                  <p className="text-ink dark:text-white font-bold">30-Day Guarantee</p>
+                  <p className="text-ink/50 dark:text-white/50 text-[10px]">Hassle-free vault returns</p>
+                </div>
+              </div>
+
+              <div className="bg-black/5 dark:bg-black/30 p-3.5 rounded-2xl border border-line dark:border-white/10 flex items-center gap-3">
+                <Gift size={18} className="text-[#EC4899] shrink-0" />
+                <div>
+                  <p className="text-ink dark:text-white font-bold">Signature Gift Packaging</p>
+                  <p className="text-ink/50 dark:text-white/50 text-[10px]">Complementary gift box</p>
+                </div>
+              </div>
             </div>
 
           </div>
         </div>
-      </Container>
 
-      {/* ── Tabs Section ── */}
-      <div className="bg-surface border-y border-line pt-20 pb-24">
-        <Container className="max-w-4xl mx-auto">
-          <div className="flex flex-wrap items-center justify-center gap-8 md:gap-16 border-b border-line mb-12">
-            {TABS.map(tab => <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`relative pb-5 transition-colors duration-400 font-bold uppercase tracking-[0.15em] text-[13px] ${activeTab === tab.id ? "text-primary" : "text-ink/40 hover:text-ink/80"}`}>
+        {/* ── TABS SECTION: DESCRIPTION / SPECS / SHIPPING / RETURNS ─────── */}
+        <div className="neumorphic-card rounded-[36px] p-8 sm:p-12 border border-line dark:border-white/10 mb-20">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-10 border-b border-line dark:border-white/10 pb-6 mb-8">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative px-4 py-2 font-bold uppercase tracking-widest text-xs sm:text-sm transition-all duration-300 ${
+                  activeTab === tab.id
+                    ? "text-[#6C4DFF] dark:text-[#FFD166] scale-105"
+                    : "text-ink/50 dark:text-white/50 hover:text-ink dark:hover:text-white"
+                }`}
+              >
                 {tab.label}
-                {activeTab === tab.id && <motion.div layoutId="tab-indicator" className="absolute bottom-0 left-0 right-0 h-[3px] bg-primary rounded-t-full" />}
-              </button>)}
+                {activeTab === tab.id && (
+                  <motion.div
+                    layoutId="product-tab-indicator"
+                    className="absolute -bottom-6 left-0 right-0 h-1 bg-gradient-to-r from-[#6C4DFF] via-[#A855F7] to-[#FFD166] rounded-full shadow-glow"
+                  />
+                )}
+              </button>
+            ))}
           </div>
-          
-          <div className="px-6 md:px-12 min-h-[160px] text-center">
+
+          <div className="max-w-3xl mx-auto text-center">
             <AnimatePresence mode="wait">
-              <motion.div key={activeTab} initial={{
-              opacity: 0,
-              y: 15
-            }} animate={{
-              opacity: 1,
-              y: 0
-            }} exit={{
-              opacity: 0,
-              y: -15
-            }} transition={{
-              duration: 0.4,
-              ease
-            }} className="text-ink/70 leading-[1.9] font-light whitespace-pre-wrap text-[16px] md:text-[18px]">
-                {activeTab === "description" ? product.description : product.tabs?.[activeTab]}
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -15 }}
+                transition={{ duration: 0.3 }}
+                className="text-ink/80 dark:text-white/80 leading-relaxed text-base sm:text-lg font-light whitespace-pre-wrap"
+              >
+                {activeTab === "description" ? (
+                  product.description || "Crafted to perfection using the finest materials, this Luxora item embodies luxury, elegance, and timeless craftsmanship."
+                ) : activeTab === "specifications" ? (
+                  product.specifications || "Dimensions: Standard Luxury Fit\nMaterial: Premium Certified\nWarranty: 2-Year International Luxora Warranty\nOrigin: Handcrafted Signature Vault"
+                ) : activeTab === "shipping" ? (
+                  "Complimentary express insured courier delivery within 2-4 business days worldwide. Every order arrives in our signature velvet luxury gift box with a certificate of authenticity."
+                ) : (
+                  "We offer 30-day effortless returns and exchanges for all unopened items in original luxury packaging. Contact our 24/7 VIP Concierge team for complimentary return labels."
+                )}
               </motion.div>
             </AnimatePresence>
           </div>
-        </Container>
-      </div>
+        </div>
 
-      {/* ── Related Products ── */}
-      <div className="pt-24 pb-32">
-        <Container>
-          <div className="flex flex-col items-center text-center mb-16">
-             <span className="font-bold uppercase tracking-[0.2em] text-[11px] text-primary mb-4">Discover More</span>
-            <h2 className="font-serif italic text-[36px] md:text-[48px] text-ink leading-none">You May Also Li</h2>
-          </div>
-          <div className="hidden md:grid grid-cols-4 gap-8">
-            {relatedProducts.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
-          </div>
-          <div className="md:hidden -mx-5 px-5">
-            <Swiper slidesPerView={1.3} spaceBetween={20} freeMode modules={[FreeMode]}>
-              {relatedProducts.map((p, i) => <SwiperSlide key={p.id}>
-                  <ProductCard product={p} index={i} />
-                </SwiperSlide>)}
-            </Swiper>
-          </div>
-        </Container>
-      </div>
+        {/* ── RELATED PRODUCTS SHOWCASE ────────────────────────────────────── */}
+        {relatedProducts.length > 0 && (
+          <div className="space-y-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-xs font-bold text-[#6C4DFF] dark:text-[#FFD166] uppercase tracking-wider">Curated Recommendations</span>
+                <h2 className="font-serif italic text-3xl sm:text-4xl text-ink dark:text-white mt-1">You May Also Like</h2>
+              </div>
+              <Link to="/shop" className="text-xs font-bold text-[#6C4DFF] hover:text-[#A855F7] flex items-center gap-1 transition-colors">
+                Explore Full Collection <ArrowRight size={16} />
+              </Link>
+            </div>
 
-      {/* ── Mobile Sticky Add to Cart ── */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-section/95 backdrop-blur-xl border-t border-line p-4 z-40" style={{
-      boxShadow: "0 -8px 32px rgba(0,0,0,0.5)"
-    }}>
-         <div className="flex items-center gap-4">
-           <div className="flex flex-col">
-             <span style={{
-            fontSize: 11,
-            color: "var(--color-text-muted)",
-            textTransform: "uppercase",
-            letterSpacing: "0.1em",
-            fontWeight: 700
-          }}>Total</span>
-             <span style={{
-            fontSize: 20,
-            fontWeight: 800,
-            color: "var(--color-text-primary)",
-            letterSpacing: "-0.04em",
-            lineHeight: 1
-          }}>${product.price * quantity}</span>
-           </div>
-           <button onClick={handleAddToCart} className={`flex-1 flex items-center justify-center gap-2 h-[52px] rounded-[16px] transition-all duration-300 uppercase font-bold tracking-widest text-[12px] ${justAdded ? "bg-success text-ink" : "bg-primary text-section"}`} style={{
-          boxShadow: justAdded ? "0 8px 24px rgba(0,200,83,0.3)" : "0 8px 24px rgba(255,203,116,0.3)"
-        }}>
-               <AnimatePresence mode="wait" initial={false}>
-                {justAdded ? <motion.span key="c" className="flex items-center gap-2" initial={{
-              scale: 0
-            }} animate={{
-              scale: 1
-            }}><FiCheck size={16} />Added</motion.span> : <motion.span key="b" className="flex items-center gap-2" initial={{
-              scale: 0.8,
-              opacity: 0
-            }} animate={{
-              scale: 1,
-              opacity: 1
-            }}>Add To Bag</motion.span>}
-              </AnimatePresence>
-            </button>
-         </div>
-      </div>
-    </div>;
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-6">
+              {relatedProducts.map((p, i) => (
+                <ProductCard key={p.id} product={p} index={i} />
+              ))}
+            </div>
+          </div>
+        )}
+
+      </Container>
+    </div>
+  );
 }

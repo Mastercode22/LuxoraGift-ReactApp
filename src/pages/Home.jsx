@@ -7,85 +7,68 @@ import Banner from "../components/home/Banner";
 import SpecialOffers from "../components/home/SpecialOffers";
 import FullWidthBanner from "../components/home/FullWidthBanner";
 import Testimonials from "../components/home/Testimonials";
-import InstagramGallery from "../components/home/InstagramGallery";
+import SuperDealsHub from "../components/home/SuperDealsHub";
 import Newsletter from "../components/home/Newsletter";
-import WaveDivider from "../components/ui/ZigZagDivider";
+import Luxury3DDivider from "../components/ui/Luxury3DDivider";
+
+import {
+  Sparkles,
+  Crown,
+  Gem,
+  Zap,
+  Gift,
+  ShieldCheck,
+  Star,
+  Award,
+  Mail,
+  Smartphone
+} from "lucide-react";
 
 export default function Home() {
   return (
-    <>
+    <div className="space-y-0 text-ink dark:text-white transition-colors duration-500 overflow-hidden">
       {/* 1. Hero — full-bleed product orbit */}
       <Hero />
-      <WaveDivider
-        upperColor="var(--color-surface)"
-        lowerColor="var(--color-section)"
-      />
+      <Luxury3DDivider icon={Sparkles} label="LUXORA VAULT" />
 
       {/* 2. Featured Products with category filters */}
       <FeaturedProducts />
-      <WaveDivider
-        upperColor="var(--color-section)"
-        lowerColor="var(--color-surface)"
-      />
+      <Luxury3DDivider icon={Crown} label="COLLECTIONS" />
 
       {/* 3. Shop By Category */}
       <CategoryShowcase />
-      <WaveDivider
-        upperColor="var(--color-surface)"
-        lowerColor="var(--color-bg)"
-      />
+      <Luxury3DDivider icon={Gem} label="TRENDING SELECTION" />
 
       {/* 4. Trending / Best Sellers */}
       <BestSellers />
-      <WaveDivider
-        upperColor="var(--color-surface)"
-        lowerColor="var(--color-bg)"
-      />
+      <Luxury3DDivider icon={Zap} label="LIMITED DEALS" />
 
       {/* 5. Deals Countdown Banner */}
       <Banner />
-      <WaveDivider
-        upperColor="var(--color-bg)"
-        lowerColor="var(--color-surface)"
-      />
+      <Luxury3DDivider icon={Gift} label="NEW ARRIVALS" />
 
       {/* 6. New Arrivals */}
       <SpecialOffers />
-      <WaveDivider
-        upperColor="var(--color-surface)"
-        lowerColor="#1a1a1a"
-      />
+      <Luxury3DDivider icon={ShieldCheck} label="VERIFIED VIP" />
 
       {/* 7. Full-width parallax CTA */}
       <FullWidthBanner />
-      <WaveDivider
-        upperColor="#1a1a1a"
-        lowerColor="var(--color-section)"
-      />
+      <Luxury3DDivider icon={Star} label="CLIENT REVIEWS" />
 
       {/* 8. Testimonials */}
       <Testimonials />
-      <WaveDivider
-        upperColor="var(--color-surface)"
-        lowerColor="var(--color-section)"
-      />
+      <Luxury3DDivider icon={Smartphone} label="FLAGSHIP SHOWCASE" />
 
-      {/* 9. Lifestyle Gallery */}
-      <InstagramGallery />
-      <WaveDivider
-        upperColor="var(--color-section)"
-        lowerColor="var(--color-surface)"
-      />
+      {/* 9. Apple/Temu-Inspired High-Converting Super Deals Hub */}
+      <SuperDealsHub />
+      <Luxury3DDivider icon={Mail} label="VIP CLUB ACCESS" />
 
       {/* 10. Newsletter */}
       <Newsletter />
-      <WaveDivider
-        upperColor="var(--color-surface)"
-        lowerColor="var(--color-section)"
-      />
+      <Luxury3DDivider icon={Award} label="WHY LUXORA" />
 
       {/* 11. Why Luxora — right before footer */}
       <Features />
-    </>
+    </div>
   );
 }
