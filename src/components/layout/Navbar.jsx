@@ -23,7 +23,7 @@ import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
-import { products } from "../../data/products";
+import { api } from "../../services/api";
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -179,6 +179,15 @@ export default function Navbar() {
   const [msgIndex, setMsgIndex] = useState(0);
   const searchRef = useRef(null);
   const megaTimeout = useRef(null);
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    api.get('products').then(res => {
+      if (isMounted && res.data) setProducts(res.data);
+    }).catch(() => {});
+    return () => { isMounted = false; };
+  }, []);
 
   const {
     items: cartItems,

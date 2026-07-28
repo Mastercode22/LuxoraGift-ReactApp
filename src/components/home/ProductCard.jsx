@@ -37,6 +37,22 @@ const [quickOpen, setQuickOpen] = useState(false);
       if (liked) remove(product.id);
     }, 600);
   };
+
+  const getHoverImage = () => {
+    const isMainUnsplash = product.image && product.image.includes("unsplash.com");
+    const validGallery = (product.gallery || []).filter(img => {
+      if (!img) return false;
+      if (img === product.image) return false;
+      if (!isMainUnsplash && img.includes("unsplash.com")) return false;
+      return true;
+    });
+    if (validGallery.length > 0) return validGallery[0];
+    if (product.hoverImage && (isMainUnsplash || !product.hoverImage.includes("unsplash.com"))) {
+      return product.hoverImage;
+    }
+    return product.image;
+  };
+
   return <>
       <motion.article initial={{
       opacity: 0,
@@ -46,7 +62,7 @@ const [quickOpen, setQuickOpen] = useState(false);
       y: 0
     }} viewport={{
       once: true,
-      margin: "-48px"
+      margin: "-10px"
     }} transition={{
       duration: 0.62,
       delay: index % 4 * 0.085,
@@ -93,7 +109,12 @@ const [quickOpen, setQuickOpen] = useState(false);
             <div className="absolute inset-0 transition-all duration-700" style={{
             opacity: hovered ? 1 : 0
           }}>
-              <CloudinaryImage src={product.hoverImage || product.image} alt="" aspect="h-full" className="scale-100 group-hover:scale-105 transition-transform duration-700" />
+              <CloudinaryImage 
+                src={getHoverImage()} 
+                alt="" 
+                aspect="h-full" 
+                className="scale-100 group-hover:scale-105 transition-transform duration-700" 
+              />
             </div>
           </div>
 

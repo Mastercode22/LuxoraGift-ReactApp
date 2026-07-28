@@ -16,7 +16,8 @@ import {
   ShoppingBag,
   ArrowRight
 } from "lucide-react";
-import { products } from "../data/products";
+
+import { fetchProductBySlug, fetchProducts } from "../services/productService";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import Container from "../components/ui/Container";
@@ -26,6 +27,7 @@ import ProductCard from "../components/home/ProductCard";
 export default function Product() {
   const { slug } = useParams();
   const [product, setProduct] = useState(null);
+  const [products, setProducts] = useState([]);
   const [activeImage, setActiveImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selections, setSelections] = useState({});
@@ -42,18 +44,28 @@ export default function Product() {
   const { toggle, isWishlisted } = useWishlist();
 
   useEffect(() => {
-    const found = products.find((p) => p.slug === slug || p.id === slug);
-    if (found) {
-      setProduct(found);
-      setActiveImage(0);
-      setQuantity(1);
-      const initialSelections = {};
-      found.options?.forEach((opt) => {
-        initialSelections[opt.name] = opt.choices[0];
+    let isMounted = true;
+    fetchProductBySlug(slug)
+      .then((data) => {
+        if (isMounted && data) {
+          setProduct(data);
+          setActiveImage(0);
+          setQuantity(1);
+        }
+      })
+      .catch(() => {
+        setProduct(null);
       });
-      setSelections(initialSelections);
-      setActiveTab("description");
-    }
+
+    fetchProducts().then((data) => {
+      if (isMounted && data) {
+        setProducts(data);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+    };
   }, [slug]);
 
   const handleStageMouseMove = (e) => {

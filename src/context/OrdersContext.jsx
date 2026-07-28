@@ -1,39 +1,40 @@
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useAuth } from "./AuthContext";
-import { authService } from "../services/authService";
+import { orderService } from "../services/orderService";
 
 const OrdersContext = createContext(null);
 
 export function OrdersProvider({ children }) {
-  const { user, isAuthenticated, refreshUser } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const [orders, setOrders] = useState([]);
 
-  const orders = useMemo(() => Array.isArray(user?.orders) ? user.orders : [], [user]);
+  const refreshOrders = useCallback(async () => {
+    if (isAuthenticated && user) {
+      const data = await orderService.getUserOrders();
+      setOrders(data || []);
+    } else {
+      setOrders([]);
+    }
+  }, [isAuthenticated, user]);
 
-  const addOrder = (order) => {
+  useEffect(() => {
+    refreshOrders();
+  }, [refreshOrders]);
+
+  const addOrder = async (order) => {
     if (!isAuthenticated || !user) return;
-    const newOrder = {
-      ...order,
-      id: `ORD-${Math.floor(100000 + Math.random() * 900000)}`,
-      date: new Date().toLocaleDateString(),
-      status: "Pending",
-    };
-    const updatedUser = { ...user, orders: [newOrder, ...user.orders] };
-    authService.updateUser(updatedUser);
-    refreshUser();
+    const newOrder = await orderService.createOrder(order);
+    await refreshOrders();
     return newOrder;
   };
 
-  const cancelOrder = (orderId) => {
+  const cancelOrder = async (orderId) => {
     if (!isAuthenticated || !user) return;
-    const updatedOrders = user.orders.map(o =>
-      o.id === orderId && o.status === "Pending" ? { ...o, status: "Cancelled" } : o
-    );
-    authService.updateUser({ ...user, orders: updatedOrders });
-    refreshUser();
+    // API doesn't currently support cancel directly but could be added
   };
 
   return (
-    <OrdersContext.Provider value={{ orders, addOrder, cancelOrder }}>
+    <OrdersContext.Provider value={{ orders, addOrder, cancelOrder, refreshOrders }}>
       {children}
     </OrdersContext.Provider>
   );

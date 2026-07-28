@@ -6,11 +6,13 @@ import { motion } from "framer-motion";
 import Container from "../ui/Container";
 import SectionTitle from "../ui/SectionTitle";
 import CloudinaryImage from "../ui/CloudinaryImage";
-import { categories } from "../../data/categories";
+import { useHomeData } from "../../context/HomeContext";
+
 export default function Categories() {
+    const { categories = [] } = useHomeData();
     return <section id="occasions" className="section-pad bg-surface">
       <Container className="flex flex-col gap-14">
-        <SectionTitle eyebrow={"Shop by Occasion"} title={"Find the Perfect Category"} description={"Every category is styled by our in-house florists and gift curators."} />
+        <SectionTitle eyebrow={"Shop by Occasion"} title={"Find the Perfect Category"} />
 
         <Swiper modules={[FreeMode]} freeMode spaceBetween={20} slidesPerView={1.8} breakpoints={{
         480: {

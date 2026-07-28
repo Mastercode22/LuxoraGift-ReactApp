@@ -24,9 +24,12 @@ import {
   Smartphone
 } from "lucide-react";
 
+import { HomeProvider } from "../context/HomeContext";
+
 export default function Home() {
   return (
-    <div className="space-y-0 text-ink dark:text-white transition-colors duration-500 overflow-hidden">
+    <HomeProvider>
+      <div className="space-y-0 text-ink dark:text-white transition-colors duration-500">
       {/* 1. Hero — full-bleed product orbit */}
       <Hero />
       <Luxury3DDivider icon={Sparkles} label="LUXORA VAULT" />
@@ -70,5 +73,6 @@ export default function Home() {
       {/* 11. Why Luxora — right before footer */}
       <Features />
     </div>
+    </HomeProvider>
   );
 }

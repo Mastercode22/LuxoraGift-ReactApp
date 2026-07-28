@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiPlus, FiCheck, FiHeart, FiStar, FiEye, FiX } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
-import { products } from '../../data/products';
+
 
 export default function RecommendedAddons() {
   const { addItem, items: cartItems } = useCart();

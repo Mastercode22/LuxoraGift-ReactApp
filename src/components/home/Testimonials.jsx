@@ -6,7 +6,7 @@ import "swiper/css/effect-coverflow";
 import { FiStar, FiHeart } from "react-icons/fi";
 import Container from "../ui/Container";
 import CloudinaryImage from "../ui/CloudinaryImage";
-import { testimonials } from "../../data/testimonials";
+import { useHomeData } from "../../context/HomeContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "../../context/ThemeContext";
 import { useEffect, useState } from "react";
@@ -14,6 +14,7 @@ import Lottie from "lottie-react";
 const ease = [0.22, 1, 0.36, 1];
 export default function Testimonials() {
   
+const { testimonials = [], loading } = useHomeData();
 const {
     theme
   } = useTheme();
@@ -80,7 +81,7 @@ const {
           }} pagination={{
             clickable: true,
             el: ".testimonial-custom-dots"
-          }} loop className="testimonial-swiper py-12">
+            }} loop={testimonials.length > 3} className="testimonial-swiper py-12">
               {testimonials.map(t => <SwiperSlide key={t.id} style={{
               width: "100%",
               maxWidth: 500
@@ -112,31 +113,31 @@ const {
                     {/* Stars */}
                     <div className="flex items-center gap-1.5">
                       {Array.from({
-                    length: 5
-                  }).map((_, i) => <FiStar key={i} size={15} className="fill-current text-primary" />)}
+                        length: Number(t.rating || 5)
+                      }).map((_, i) => <FiStar key={i} size={15} className="fill-current text-primary" />)}
                     </div>
 
                     {/* Quote text */}
                     <blockquote className="font-serif italic" style={{
-                  color: "var(--color-text-primary)",
-                  fontSize: "clamp(18px, 2vw, 24px)",
-                  lineHeight: 1.6,
-                  letterSpacing: "0.01em"
-                }}>
-                      "{t.quote}"
+                      color: "var(--color-text-primary)",
+                      fontSize: "clamp(18px, 2vw, 24px)",
+                      lineHeight: 1.6,
+                      letterSpacing: "0.01em"
+                    }}>
+                      "{t.comment || t.quote}"
                     </blockquote>
 
                     {/* Author */}
                     <div className="flex flex-col items-center mt-4" style={{
-                  gap: 12
-                }}>
+                      gap: 12
+                    }}>
                       <div className="overflow-hidden relative" style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: "50%",
-                    boxShadow: `0 0 0 2px var(--color-line), 0 8px 20px rgba(0,0,0,${theme === 'dark' ? '0.4' : '0.1'})`
-                  }}>
-                        <CloudinaryImage src={t.image} alt={t.name} aspect="aspect-square" />
+                        width: 64,
+                        height: 64,
+                        borderRadius: "50%",
+                        boxShadow: `0 0 0 2px var(--color-line), 0 8px 20px rgba(0,0,0,${theme === 'dark' ? '0.4' : '0.1'})`
+                      }}>
+                        <CloudinaryImage src={t.avatar || t.image} alt={t.name} aspect="aspect-square" />
                       </div>
                       <div>
                         <p style={{

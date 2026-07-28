@@ -30,7 +30,7 @@ export function CartProvider({ children }) {
           }
         });
         const updatedUser = { ...user, cart: merged };
-        authService.updateUser(updatedUser);
+        authService.updateProfile(updatedUser);
         refreshUser();
         storageService.remove("luxora_guest_cart");
         setItems(merged);
@@ -46,7 +46,7 @@ export function CartProvider({ children }) {
   useEffect(() => {
     if (isAuthenticated && user) {
       if (JSON.stringify(user.cart) !== JSON.stringify(items)) {
-         authService.updateUser({ ...user, cart: items });
+         authService.updateProfile({ ...user, cart: items });
       }
     } else {
       storageService.set("luxora_guest_cart", items);

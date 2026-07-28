@@ -1,0 +1,14 @@
+# Apache Rewrite Engine for LuxoraGift REST API
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    AcceptPathInfo On
+    
+    # Handle preflight OPTIONS requests
+    RewriteCond %{REQUEST_METHOD} OPTIONS
+    RewriteRule ^(.*)$ index.php [QSA,L]
+
+    # Rewrite all API requests to index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php?route=$1 [QSA,L]
+</IfModule>

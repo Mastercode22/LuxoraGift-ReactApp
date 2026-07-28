@@ -11,7 +11,7 @@ export default function InstagramGallery() {
       <Container className="flex flex-col" style={{
       gap: "clamp(36px, 4.5vw, 52px)"
     }}>
-        <SectionTitle eyebrow={"Lifestyle & Style"} title={"Live The Premium Life"} description={"Real people. Real products. Discover how Luxora customers style their world."} />
+        <SectionTitle eyebrow={"Lifestyle & Style"} title={"Live The Premium Life"} />
 
         {/* Grid */}
         <div className="grid grid-cols-3 lg:grid-cols-6" style={{

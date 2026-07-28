@@ -13,7 +13,7 @@ import {
   FiChevronUp,
 } from 'react-icons/fi';
 import TrustIndicators from './TrustIndicators';
-import { products } from '../../data/products';
+
 
 export default function OrderSummary({
   shippingCost = 15.0,

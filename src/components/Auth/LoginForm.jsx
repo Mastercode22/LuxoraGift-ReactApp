@@ -27,7 +27,11 @@ const [showPassword, setShowPassword] = useState(false);
       return;
     }
     try {
-      await login(email, password);
+      const user = await login(email, password);
+      if (redirectTo.startsWith('/admin') && user?.role !== 'admin') {
+        setError('Unauthorized: Admin access required');
+        return;
+      }
       navigate(redirectTo);
     } catch (err) {
       setError(err.message || 'Failed to login');

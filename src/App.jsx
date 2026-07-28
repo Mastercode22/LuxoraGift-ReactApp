@@ -33,6 +33,21 @@ import Auth from "./pages/Auth";
 import Checkout from "./pages/Checkout";
 import SuccessPage from "./pages/SuccessPage";
 
+// Admin Pages
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboardHome";
+import AdminProducts from "./pages/admin/AdminProducts";
+import AdminOrders from "./pages/admin/AdminOrders";
+import AdminCustomers from "./pages/admin/AdminCustomers";
+import AdminCMS from "./pages/admin/AdminCMS";
+import AdminLogin from "./pages/admin/AdminLogin";
+import AdminInventory from "./pages/admin/AdminInventory";
+import AdminReviews from "./pages/admin/AdminReviews";
+import AdminCoupons from "./pages/admin/AdminCoupons";
+import AdminSettings from "./pages/admin/AdminSettings";
+import AdminCategories from "./pages/admin/AdminCategories";
+import { Toaster } from 'react-hot-toast';
+
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
 
@@ -61,9 +76,32 @@ function App() {
           <WishlistProvider>
             <DashboardProviders>
               <ScrollToTop />
-              <Layout>
-                <Routes>
-                  <Route path="/" element={<Home />} />
+              <Toaster position="top-right" />
+              <Routes>
+                {/* Admin Login Route (Standalone) */}
+                <Route path="/admin/login" element={<AdminLogin />} />
+
+                {/* Admin Routes (No Layout wrapper) */}
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<AdminDashboard />} />
+                  <Route path="products" element={<AdminProducts />} />
+                  <Route path="categories" element={<AdminCategories />} />
+                  <Route path="orders" element={<AdminOrders />} />
+                  <Route path="customers" element={<AdminCustomers />} />
+                  <Route path="inventory" element={<AdminInventory />} />
+                  <Route path="reviews" element={<AdminReviews />} />
+                  <Route path="coupons" element={<AdminCoupons />} />
+                  <Route path="cms" element={<AdminCMS />} />
+                  <Route path="settings" element={<AdminSettings />} />
+                </Route>
+
+                {/* Public Routes */}
+                <Route
+                  path="/*"
+                  element={
+                    <Layout>
+                      <Routes>
+                        <Route path="/" element={<Home />} />
                 <Route path="/shop" element={<Shop />} />
                 <Route path="/products/:slug" element={<Product />} />
                 <Route path="/about" element={<About />} />
@@ -89,9 +127,12 @@ function App() {
                   <Route path="rewards" element={<Rewards />} />
                   <Route path="preferences" element={<Preferences />} />
                 </Route>
-              </Routes>
+                </Routes>
               </Layout>
-            </DashboardProviders>
+            }
+          />
+        </Routes>
+      </DashboardProviders>
           </WishlistProvider>
         </CartProvider>
       </AuthProvider>

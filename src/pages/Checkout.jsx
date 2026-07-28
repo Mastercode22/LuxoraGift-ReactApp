@@ -14,7 +14,7 @@ import MobileCheckoutBar from '../components/Checkout/MobileCheckoutBar';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { orderService } from '../services/orderService';
-import { products } from '../data/products';
+
 import Container from '../components/ui/Container';
 
 const CHECKOUT_DRAFT_KEY = 'luxora_checkout_draft';
@@ -31,14 +31,7 @@ export default function Checkout() {
   const { items, subtotal, addItem, clearCart } = useCart();
   const navigate = useNavigate();
 
-  const initialized = useRef(false);
-  useEffect(() => {
-    if (!authLoading && !initialized.current && items.length === 0 && products.length >= 2) {
-      initialized.current = true;
-      addItem({ ...products[0], qty: 1 });
-      addItem({ ...products[1], qty: 1 });
-    }
-  }, [authLoading, items.length, addItem]);
+
 
   // Disable two-finger touch gestures & pinch-zoom on Checkout page
   useEffect(() => {
@@ -165,13 +158,7 @@ export default function Checkout() {
 
   const currentEstArrival = calculateDeliveryDate(shippingMethod, customGiftDate);
 
-  const displayItems =
-    items && items.length > 0
-      ? items
-      : [
-          { ...products[0], qty: 1 },
-          { ...products[1], qty: 1 },
-        ];
+  const displayItems = items && items.length > 0 ? items : [];
 
   const currentSubtotal =
     subtotal > 0

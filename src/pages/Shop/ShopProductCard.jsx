@@ -32,6 +32,21 @@ export default function ShopProductCard({
     onQuickView(product);
   };
 
+  const getHoverImage = () => {
+    const isMainUnsplash = product.image && product.image.includes("unsplash.com");
+    const validGallery = (product.gallery || []).filter(img => {
+      if (!img) return false;
+      if (img === product.image) return false;
+      if (!isMainUnsplash && img.includes("unsplash.com")) return false;
+      return true;
+    });
+    if (validGallery.length > 0) return validGallery[0];
+    if (product.hoverImage && (isMainUnsplash || !product.hoverImage.includes("unsplash.com"))) {
+      return product.hoverImage;
+    }
+    return product.image;
+  };
+
   // Determine card layout based on viewMode
   if (viewMode === 'list') {
     return (
@@ -41,7 +56,11 @@ export default function ShopProductCard({
       >
         <div className="relative w-full sm:w-64 h-48 rounded-2xl overflow-hidden shrink-0 bg-black/5 dark:bg-black/40 border border-line dark:border-white/10">
           <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-opacity duration-500 group-hover:opacity-0" />
-          <img src={product.hoverImage || product.image} alt={product.name} className="w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+          <img 
+            src={getHoverImage()} 
+            alt={product.name} 
+            className="w-full h-full object-cover absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" 
+          />
           {product.badge && (
             <div className="absolute top-3 left-3 px-3 py-1 bg-surface/90 dark:bg-black/80 backdrop-blur-md text-[#6C4DFF] dark:text-[#FFD166] text-xs font-bold tracking-wider uppercase rounded-full border border-line dark:border-white/10 shadow-lg">
               {product.badge}
@@ -94,7 +113,11 @@ export default function ShopProductCard({
       {/* Image Container */}
       <div className={`relative w-full overflow-hidden bg-black/5 dark:bg-black/40 ${viewMode === 'compact' ? 'h-48' : 'h-72 lg:h-80'}`}>
         <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-opacity duration-700 ease-in-out group-hover:opacity-0" />
-        <img src={product.hoverImage || product.image} alt={product.name} className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700 ease-in-out group-hover:opacity-100 scale-105 group-hover:scale-100" />
+        <img 
+          src={getHoverImage()} 
+          alt={product.name} 
+          className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700 ease-in-out group-hover:opacity-100 scale-105 group-hover:scale-100" 
+        />
         
         {/* Top Badges */}
         <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-10 pointer-events-none">

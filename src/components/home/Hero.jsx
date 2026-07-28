@@ -5,96 +5,9 @@ import { FiArrowRight, FiShoppingBag, FiStar } from "react-icons/fi";
 import Container from "../ui/Container";
 import LiquidMetalButton from "../ui/LiquidMetalButton";
 
-/* ─── Product images for the orbit ──────────────────────────────────────── */
-const ORBIT_PRODUCTS = [
-  {
-    src: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=300&auto=format&fit=crop",
-    alt: "Headphones",
-    name: "Sony XM5",
-    price: "$279",
-    scale: 1.25,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?q=80&w=300&auto=format&fit=crop",
-    alt: "Smartwatch",
-    name: "Apple Watch",
-    price: "$799",
-    scale: 1.40,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=300&auto=format&fit=crop",
-    alt: "Sneakers",
-    name: "Nike Cortez",
-    price: "$219",
-    scale: 0.70,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=300&auto=format&fit=crop",
-    alt: "Perfume",
-    name: "Bleu de Chanel",
-    price: "$185",
-    scale: 1.10,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=300&auto=format&fit=crop",
-    alt: "Handbag",
-    name: "Studio Tote",
-    price: "$395",
-    scale: 1.30,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1610945264803-c22b62d2a7b3?q=80&w=300&auto=format&fit=crop",
-    alt: "Smartphone",
-    name: "Galaxy S25",
-    price: "$1,299",
-    scale: 1.10,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?q=80&w=300&auto=format&fit=crop",
-    alt: "Gaming Mouse",
-    name: "G Pro X2",
-    price: "$159",
-    scale: 0.90,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=300&auto=format&fit=crop",
-    alt: "Smart Lamp",
-    name: "Nanoleaf",
-    price: "$199",
-    scale: 1.05,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=300&auto=format&fit=crop",
-    alt: "Skincare",
-    name: "La Mer Set",
-    price: "$320",
-    scale: 1.20,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1551232864-3f0890e580d9?q=80&w=300&auto=format&fit=crop",
-    alt: "Jacket",
-    name: "Bomber Jacket",
-    price: "$289",
-    scale: 0.75,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=300&auto=format&fit=crop",
-    alt: "Sports",
-    name: "Pro Bundle",
-    price: "$248",
-    scale: 1.00,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=300&auto=format&fit=crop",
-    alt: "Lamp",
-    name: "Arc Floor Lamp",
-    price: "$599",
-    scale: 1.15,
-  },
-];
+import { useHomeData } from "../../context/HomeContext";
 
 const ease = [0.22, 1, 0.36, 1];
-const N = ORBIT_PRODUCTS.length;
 const SPEED = 0.004;
 
 /* ─── Floating product mini-card for orbit ─── */
@@ -129,6 +42,10 @@ function OrbitCard({ name, price, showCard }) {
 
 /* ─── Component ─────────────────────────────────────────────────────────── */
 export default function Hero() {
+  const { hero, orbitProducts: dataOrbit = [] } = useHomeData();
+  const ORBIT_PRODUCTS = dataOrbit.length > 0 ? dataOrbit : [];
+  const N = ORBIT_PRODUCTS.length;
+
   const stageRef = useRef(null);
   const angleRef = useRef(0);
   const rafRef   = useRef(null);
@@ -201,9 +118,13 @@ export default function Hero() {
       rafRef.current = requestAnimationFrame(tick);
     }
 
-    rafRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, []);
+    if (N > 0) {
+      rafRef.current = requestAnimationFrame(tick);
+    }
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [ORBIT_PRODUCTS, N]);
 
   /* ── GSAP blob ambient drift ─────────────────────────────────────────── */
   useEffect(() => {
@@ -292,8 +213,8 @@ export default function Hero() {
             }}
           >
             <img
-              src={p.src}
-              alt={p.alt}
+              src={p.image || p.src}
+              alt={p.name || p.alt}
               className="w-full h-full object-cover block"
               draggable={false}
               loading="eager"
@@ -328,22 +249,12 @@ export default function Hero() {
               lineHeight: 1.04,
               letterSpacing: "-0.03em",
             }}
-          >
-            Premium Products{" "}
-            <em
-              className="not-italic"
-              style={{
-                fontStyle: "italic",
-                background: "linear-gradient(90deg, #A78BFA, #C9A44A)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
-            >
-              Designed
-            </em>{" "}
-            For Modern Living.
-          </h1>
+            dangerouslySetInnerHTML={{
+              __html: hero?.heading 
+                ? `${hero.heading} <em class="not-italic" style="font-style: italic; background: linear-gradient(90deg, #A78BFA, #C9A44A); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">${hero.highlight_text || ''}</em>`
+                : "Premium Products <em class=\"not-italic\" style=\"font-style: italic; background: linear-gradient(90deg, #A78BFA, #C9A44A); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;\">Designed</em> For Modern Living."
+            }}
+          />
 
           {/* Subheading */}
           <p
@@ -355,18 +266,18 @@ export default function Hero() {
               maxWidth: 440,
             }}
           >
-            Explore thousands of carefully selected products from trusted brands worldwide. Luxury shopping, reimagined.
+            {hero?.subtitle || "Explore thousands of carefully selected products from trusted brands worldwide. Luxury shopping, reimagined."}
           </p>
 
           {/* CTA buttons */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <LiquidMetalButton
               onClick={() => {
-                const el = document.getElementById('shop');
+                const el = document.getElementById(hero?.cta_link?.replace('#', '') || 'shop');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
             >
-              Shop Now
+              {hero?.cta_text || "Shop Now"}
             </LiquidMetalButton>
           </div>
 

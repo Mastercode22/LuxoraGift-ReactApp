@@ -2,42 +2,25 @@ import { motion } from "framer-motion";
 import { FiTruck, FiShield, FiRefreshCw, FiStar } from "react-icons/fi";
 import Container from "../ui/Container";
 import SectionTitle from "../ui/SectionTitle";
+import { useHomeData } from "../../context/HomeContext";
 const ease = [0.22, 1, 0.36, 1];
-const FEATURES = [{
-  Icon: FiTruck,
-  emoji: "🚚",
-  title: "Lightning Delivery",
-  description: "Same-day delivery available in select cities. Standard orders dispatched within 24 hours.",
-  stat: "Same-day available"
-}, {
-  Icon: FiShield,
-  emoji: "🔒",
-  title: "Secure Payments",
-  description: "Bank-grade 256-bit SSL encryption on every transaction. Shop with total confidence.",
-  stat: "256-bit SSL"
-}, {
-  Icon: FiStar,
-  emoji: "✅",
-  title: "Premium Quality",
-  description: "Every product is verified for authenticity and meets our strict premium quality standards.",
-  stat: "Verified Authentic"
-}, {
-  Icon: FiRefreshCw,
-  emoji: "↩️",
-  title: "Easy Returns",
-  description: "Not satisfied? Hassle-free returns within 30 days. No questions asked.",
-  stat: "30-day window"
-}];
+
 export default function Features() {
+  const { features = [] } = useHomeData();
+  const iconMap = { FiTruck, FiShield, FiRefreshCw, FiStar };
+
   return <section className="bg-section" style={{
     paddingBlock: "clamp(36px, 5vw, 64px)"
   }}>
       <Container className="flex flex-col gap-8 md:gap-10">
-        <SectionTitle eyebrow={"Why Luxora"} title={"The Smarter Way to Shop"} description="We've built a premium shopping experience around what matters most to you." />
+        <SectionTitle eyebrow={"Why Luxora"} title={"The Smarter Way to Shop"} />
         <div className="grid grid-cols-2 lg:grid-cols-4" style={{
         gap: "clamp(16px, 2vw, 24px)"
       }}>
-          {FEATURES.map((f, i) => <FeatureCard key={f.title} {...f} index={i} />)}
+          {features.map((f, i) => {
+            const Icon = iconMap[f.icon_name] || FiStar;
+            return <FeatureCard key={f.title} Icon={Icon} {...f} index={i} />
+          })}
         </div>
       </Container>
     </section>;
@@ -46,6 +29,7 @@ function FeatureCard({
   Icon,
   title,
   description,
+  stat_label,
   stat,
   index
 }) {
@@ -135,7 +119,7 @@ return <motion.div initial={{
           borderRadius: "50%",
           background: "var(--color-primary)"
         }} />
-          {stat}
+          {stat_label || stat}
         </span>
       </div>
     </motion.div>;

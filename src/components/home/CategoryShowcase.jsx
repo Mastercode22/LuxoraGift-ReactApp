@@ -1,19 +1,21 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { FiArrowRight } from "react-icons/fi";
 import Container from "../ui/Container";
 import SectionTitle from "../ui/SectionTitle";
-import { categories } from "../../data/categories";
+import { useHomeData } from "../../context/HomeContext";
 
 const ease = [0.22, 1, 0.36, 1];
 
 export default function CategoryShowcase() {
+  const { categories = [] } = useHomeData();
+
   return (
     <section id="categories" className="section-pad bg-surface dark:bg-[#0B0B12] text-ink dark:text-white transition-colors duration-500">
       <Container className="flex flex-col gap-6 md:gap-8">
         <SectionTitle 
           eyebrow="Browse Categories" 
           title="Shop by Category" 
-          description="From cutting-edge electronics to timeless fashion — explore our full universe of premium products." 
         />
 
         {/* Category grid */}

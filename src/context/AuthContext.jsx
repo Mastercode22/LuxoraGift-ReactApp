@@ -8,11 +8,15 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Initialize auth state
-    const currentUser = authService.getCurrentUser();
-    setUser(currentUser);
-    setLoading(false);
+    // Initialize auth state — getCurrentUser is async
+    const init = async () => {
+      const currentUser = await authService.getCurrentUser();
+      setUser(currentUser);
+      setLoading(false);
+    };
+    init();
   }, []);
+
 
   const login = async (email, password) => {
     setLoading(true);
@@ -47,9 +51,11 @@ export function AuthProvider({ children }) {
   };
 
   // Allow manual update of the user state globally
-  const refreshUser = () => {
-    setUser(authService.getCurrentUser());
+  const refreshUser = async () => {
+    const u = await authService.getCurrentUser();
+    setUser(u);
   };
+
 
   return (
     <AuthContext.Provider value={{

@@ -24,7 +24,7 @@ export function WishlistProvider({ children }) {
             merged.push(gItem);
           }
         });
-        authService.updateUser({ ...user, wishlist: merged });
+        authService.updateProfile({ ...user, wishlist: merged });
         refreshUser();
         storageService.remove("luxora_guest_wishlist");
         setItems(merged);
@@ -39,7 +39,7 @@ export function WishlistProvider({ children }) {
   useEffect(() => {
     if (isAuthenticated && user) {
       if (JSON.stringify(user.wishlist) !== JSON.stringify(items)) {
-         authService.updateUser({ ...user, wishlist: items });
+         authService.updateProfile({ ...user, wishlist: items });
       }
     } else {
       storageService.set("luxora_guest_wishlist", items);
