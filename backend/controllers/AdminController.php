@@ -257,18 +257,64 @@ class AdminController {
             FROM reviews r
             LEFT JOIN products p ON r.product_id = p.id
             LEFT JOIN users u ON r.user_id = u.id
-            ORDER BY r.created_at DESC");
-        Response::success('Reviews loaded.', $stmt->fetchAll());
+            ORDER BY r.is_pinned DESC, r.created_at DESC");
+        $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($reviews as &$r) {
+            $r['id'] = (string)$r['id'];
+            $r['product_id'] = (string)$r['product_id'];
+            $r['rating'] = (int)$r['rating'];
+            $r['is_verified'] = (bool)$r['is_verified'];
+            $r['is_pinned'] = (bool)($r['is_pinned'] ?? 0);
+            $r['helpful_count'] = (int)($r['helpful_count'] ?? 0);
+            $r['report_count'] = (int)($r['report_count'] ?? 0);
+        }
+        Response::success('Reviews loaded.', $reviews);
     }
 
     public function updateReviewStatus(string $id, array $input): void {
-        $status = $input['status'] ?? '';
-        if (!in_array($status, ['approved', 'pending', 'rejected'])) {
-            Response::error('Invalid review status.', 400);
+        $fields = [];
+        $params = [];
+
+        if (array_key_exists('status', $input)) {
+            if (in_array($input['status'], ['approved', 'pending', 'rejected'])) {
+                $fields[] = "status = ?";
+                $params[] = $input['status'];
+            }
         }
-        $stmt = $this->db->prepare("UPDATE reviews SET status = ? WHERE id = ?");
-        $stmt->execute([$status, $id]);
-        Response::success('Review status updated successfully.');
+
+        if (array_key_exists('is_pinned', $input)) {
+            $fields[] = "is_pinned = ?";
+            $params[] = $input['is_pinned'] ? 1 : 0;
+        }
+
+        if (array_key_exists('admin_reply', $input)) {
+            $fields[] = "admin_reply = ?";
+            $params[] = trim($input['admin_reply']);
+            $fields[] = "admin_reply_at = NOW()";
+        }
+
+        if (empty($fields)) {
+            Response::error('No valid fields to update.', 400);
+        }
+
+        $params[] = (int)$id;
+        $sql = "UPDATE reviews SET " . implode(', ', $fields) . " WHERE id = ?";
+        $this->db->prepare($sql)->execute($params);
+
+        // Recalculate product rating
+        $chk = $this->db->prepare("SELECT product_id FROM reviews WHERE id = ?");
+        $chk->execute([(int)$id]);
+        $prodId = $chk->fetchColumn();
+        if ($prodId) {
+            $calc = $this->db->prepare("SELECT AVG(rating) as avg_rating, COUNT(id) as total FROM reviews WHERE product_id = ? AND status = 'approved'");
+            $calc->execute([$prodId]);
+            $stats = $calc->fetch();
+            $avg = $stats['total'] > 0 ? round((float)$stats['avg_rating'], 2) : 5.00;
+            $total = (int)($stats['total'] ?? 0);
+            $this->db->prepare("UPDATE products SET rating = ?, reviews_count = ? WHERE id = ?")->execute([$avg, $total, $prodId]);
+        }
+
+        Response::success('Review updated successfully.');
     }
 
     // ═══════════════════════════════════════════════════════════════

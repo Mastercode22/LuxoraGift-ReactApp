@@ -1,0 +1,15 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /luxoraGift/
+
+  # Pass backend API requests directly
+  RewriteRule ^backend/(.*)$ backend/$1 [L,QSA]
+
+  # Serve existing files and directories directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Route all SPA frontend requests to index.html
+  RewriteRule ^ index.html [L]
+</IfModule>

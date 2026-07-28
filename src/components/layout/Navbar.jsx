@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   FiSearch,
@@ -17,6 +17,7 @@ import {
   FiSun,
   FiMoon,
   FiCheck,
+  FiBell,
 } from "react-icons/fi";
 import Container from "../ui/Container";
 import { useCart } from "../../context/CartContext";
@@ -24,6 +25,7 @@ import { useWishlist } from "../../context/WishlistContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../services/api";
+import { fetchCategories } from "../../services/categoryService";
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -214,6 +216,48 @@ export default function Navbar() {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
 
+  const [dbCategories, setDbCategories] = useState([]);
+
+  useEffect(() => {
+    fetchCategories().then((cats) => {
+      if (cats && Array.isArray(cats) && cats.length > 0) {
+        setDbCategories(cats);
+      }
+    });
+  }, []);
+
+  const dynamicNavLinks = useMemo(() => {
+    const categoryItems = dbCategories.map((c) => ({
+      name: c.name,
+      href: `/shop?category=${encodeURIComponent(c.name)}`,
+    }));
+
+    return [
+      { label: "Home", href: "/" },
+      { label: "Shop", href: "/shop" },
+      {
+        label: "Categories",
+        href: "/shop",
+        mega: [
+          {
+            title: "Store Categories",
+            items: categoryItems.length > 0 ? categoryItems : [
+              { name: "Electronics", href: "/shop?category=Electronics" },
+              { name: "Fashion", href: "/shop?category=Fashion" },
+              { name: "Beauty", href: "/shop?category=Beauty" },
+              { name: "Home & Living", href: "/shop?category=Home%20%26%20Living" },
+              { name: "Sports", href: "/shop?category=Sports" },
+              { name: "Accessories", href: "/shop?category=Accessories" },
+            ],
+          },
+        ],
+      },
+      { label: "Track Order", href: "/account/orders" },
+      { label: "About Luxora", href: "/about" },
+      { label: "Contact Us", href: "/contact" },
+    ];
+  }, [dbCategories]);
+
   const isHome = location.pathname === "/";
   const isDarkHeader = isHome && !scrolled && theme === "dark";
 
@@ -365,7 +409,7 @@ export default function Navbar() {
 
           {/* Desktop nav */}
           <nav className="hidden lg:flex items-center" style={{ gap: "clamp(16px, 2.2vw, 32px)" }} aria-label="Primary">
-            {navLinks.map((link) => (
+            {dynamicNavLinks.map((link) => (
               <div key={link.label} className="relative group/link"
                 onMouseEnter={() => link.mega && enterMega(link.label)}
                 onMouseLeave={() => link.mega && leaveMega()}>
@@ -457,7 +501,7 @@ export default function Navbar() {
           </button>
 
           {/* Theme Toggle */}
-          <button aria-label="Toggle Theme" onClick={toggleTheme} className={`${getIBClass()} overflow-hidden`}>
+          <button aria-label="Toggle Theme" onClick={toggleTheme} className={`${getIBClass()} flex overflow-hidden`}>
             <AnimatePresence mode="wait">
               {theme === "dark" ? (
                 <motion.div key="moon" initial={{ y: -20, opacity: 0, rotate: -30 }} animate={{ y: 0, opacity: 1, rotate: 0 }} exit={{ y: 20, opacity: 0, rotate: 30 }} transition={{ duration: 0.24 }}>
@@ -471,8 +515,22 @@ export default function Navbar() {
             </AnimatePresence>
           </button>
 
-            {/* Wishlist */}
-            <button aria-label={`Wishlist (${wishlistCount})`} onClick={openWishlist} className={getIBClass()}>
+          {/* Notification Bell */}
+          <Link
+            to={isAuthenticated ? "/account/notifications" : "/auth"}
+            aria-label="Notifications"
+            className={`${getIBClass()} hidden sm:flex`}
+            title="Notifications"
+          >
+            <FiBell size={17} />
+            <span
+              className="absolute top-1 right-1 bg-amber-500 rounded-full"
+              style={{ width: 7, height: 7 }}
+            />
+          </Link>
+
+          {/* Wishlist */}
+          <button aria-label={`Wishlist (${wishlistCount})`} onClick={openWishlist} className={`${getIBClass()} flex`}>
               <FiHeart size={17} />
               {wishlistCount > 0 && (
                 <motion.span key={wishlistCount} initial={{ scale: 0.4 }} animate={{ scale: 1 }}
@@ -496,12 +554,12 @@ export default function Navbar() {
             </button>
 
             {/* Profile dropdown */}
-            <div className="relative">
+            <div className="relative hidden sm:block">
               <button aria-label="Account"
                 onClick={() => { setProfileOpen((v) => !v); setSearchOpen(false); }}
                 className={getIBClass(profileOpen)}>
-                {user?.profile?.avatar ? (
-                  <img src={user.profile.avatar} alt="Avatar" className="w-5 h-5 rounded-full object-cover border border-primary/30" />
+                {user?.avatar || user?.profile?.avatar ? (
+                  <img src={user.avatar || user.profile.avatar} alt="Avatar" className="w-5 h-5 rounded-full object-cover border border-primary/30" />
                 ) : (
                   <FiUser size={17} />
                 )}
@@ -541,8 +599,8 @@ export default function Navbar() {
             </div>
 
             {/* Mobile hamburger */}
-            <button aria-label="Open menu" onClick={() => setDrawerOpen(true)} className={`${getIBClass()} lg:hidden`}>
-              <FiMenu size={19} />
+            <button aria-label="Open menu" onClick={() => setDrawerOpen(true)} className={`${getIBClass()} flex lg:hidden items-center justify-center`}>
+              <FiMenu size={20} />
             </button>
           </div>
         </div>
@@ -704,7 +762,7 @@ export default function Navbar() {
                 </div>
               ) : (
                 <nav className="flex-1 px-4 py-3">
-                {navLinks.map((link) => (
+                {dynamicNavLinks.map((link) => (
                   <div
                     key={link.label}
                     style={{ borderBottom: "1px solid var(--color-border)80" }}
@@ -801,7 +859,15 @@ export default function Navbar() {
               </nav>
               )}
 
-              <div className="px-6 py-5 border-t border-line bg-surface/50/70 shrink-0 flex items-center gap-4">
+              <div className="px-6 py-5 border-t border-line bg-surface/50/70 shrink-0 flex items-center justify-between gap-3">
+                <button
+                  onClick={toggleTheme}
+                  className="flex items-center gap-2 hover:text-primary transition-colors font-medium"
+                  style={{ fontSize: 12.5, color: "var(--color-text-secondary)" }}
+                >
+                  {theme === "dark" ? <FiSun size={14} className="text-amber-400" /> : <FiMoon size={14} />}
+                  <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+                </button>
                 <button
                   onClick={() => {
                     setDrawerOpen(false);
@@ -819,12 +885,12 @@ export default function Navbar() {
                   className="flex items-center gap-2 hover:text-primary transition-colors ml-auto font-medium"
                   style={{ fontSize: 12.5, color: "var(--color-text-secondary)" }}
                 >
-                  {user?.profile?.avatar ? (
-                    <img src={user.profile.avatar} alt="Avatar" className="w-4 h-4 rounded-full object-cover border border-primary/30" />
+                  {user?.avatar || user?.profile?.avatar ? (
+                    <img src={user.avatar || user.profile.avatar} alt="Avatar" className="w-4 h-4 rounded-full object-cover border border-primary/30" />
                   ) : (
                     <FiUser size={14} />
                   )}
-                  {isAuthenticated && user ? (user.profile?.fullName?.split(" ")[0] || "Account") : "Sign In"}
+                  {isAuthenticated && user ? (user.name || user.fullName || user.profile?.fullName?.split(" ")[0] || "Account") : "Sign In"}
                 </Link>
               </div>
             </motion.aside>

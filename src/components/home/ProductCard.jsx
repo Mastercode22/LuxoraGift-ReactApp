@@ -7,6 +7,7 @@ import CloudinaryImage from "../ui/CloudinaryImage";
 import Badge from "../ui/Badge";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
+import ProductRating from "../reviews/ProductRating";
 import QuickViewModal from "../../pages/Shop/QuickViewModal";
 const ease = [0.22, 1, 0.36, 1];
 export default function ProductCard({
@@ -203,15 +204,14 @@ const [quickOpen, setQuickOpen] = useState(false);
             {product.name}
           </h3>
 
-          {/* Rating row */}
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <div className="flex items-center gap-[2px]">
-              {Array.from({
-              length: 5
-            }).map((_, i) => <FiStar key={i} size={9.5} className={`text-amber-500 dark:text-[#FFD166] ${i < Math.round(product.rating) ? "fill-current" : "opacity-22"}`} />)}
-            </div>
-            <span className="text-xs text-ink/60 dark:text-white/50 font-medium">({product.reviews})</span>
-            <span className="ml-auto stock-chip">{product.stock}</span>
+          {/* Rating row: ⭐⭐⭐⭐☆ (4.6) (245 Reviews) */}
+          <div className="flex items-center justify-between gap-1.5 mt-0.5">
+            <ProductRating
+              rating={product.rating}
+              reviewsCount={product.reviews_count ?? product.reviews ?? 0}
+              size={11}
+            />
+            <span className="stock-chip shrink-0">{product.stock} in stock</span>
           </div>
 
           {/* Price + cart */}

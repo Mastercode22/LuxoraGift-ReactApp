@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import Container from "../../components/ui/Container";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { fetchProducts } from "../../services/productService";
@@ -12,6 +13,9 @@ import QuickViewModal from "./QuickViewModal";
 const ITEMS_PER_PAGE = 24;
 
 export default function Shop() {
+  const [searchParams] = useSearchParams();
+  const categoryParam = searchParams.get("category") || searchParams.get("cat");
+
   const [liveProducts, setLiveProducts] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -24,6 +28,16 @@ export default function Shop() {
     badges: []
   });
   const [sortBy, setSortBy] = useLocalStorage("luxora_sort", "featured");
+
+  // Sync category from URL search param if present
+  useEffect(() => {
+    if (categoryParam) {
+      setFilters(prev => ({
+        ...prev,
+        categories: [categoryParam]
+      }));
+    }
+  }, [categoryParam, setFilters]);
 
   // Ephemeral State
   const [searchQuery, setSearchQuery] = useState("");

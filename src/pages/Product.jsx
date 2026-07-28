@@ -23,6 +23,8 @@ import { useWishlist } from "../context/WishlistContext";
 import Container from "../components/ui/Container";
 import CloudinaryImage from "../components/ui/CloudinaryImage";
 import ProductCard from "../components/home/ProductCard";
+import ProductRating from "../components/reviews/ProductRating";
+import ReviewList from "../components/reviews/ReviewList";
 
 export default function Product() {
   const { slug } = useParams();
@@ -259,17 +261,13 @@ export default function Product() {
 
               {/* Rating & Stock */}
               <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
-                <div className="flex items-center gap-1 bg-black/5 dark:bg-black/40 px-3 py-1.5 rounded-xl border border-line dark:border-white/10">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      size={14}
-                      className={`${i < Math.round(product.rating || 5) ? "text-[#FFD166] fill-current" : "text-ink/20 dark:text-white/20"}`}
-                    />
-                  ))}
-                  <span className="text-ink dark:text-white font-bold ml-1.5">{product.rating || 5.0}</span>
-                  <span className="text-ink/50 dark:text-white/40 font-normal">({product.reviews || 24} Reviews)</span>
-                </div>
+                <a href="#reviews-section" className="bg-black/5 dark:bg-black/40 px-3 py-1.5 rounded-xl border border-line dark:border-white/10 hover:border-[#6C4DFF] transition-colors">
+                  <ProductRating
+                    rating={product.rating}
+                    reviewsCount={product.reviews_count ?? product.reviews ?? 0}
+                    size={14}
+                  />
+                </a>
 
                 <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
                   <Check size={14} /> In Vault Stock ({product.stock || "In Stock"})
@@ -477,6 +475,9 @@ export default function Product() {
             </AnimatePresence>
           </div>
         </div>
+
+        {/* ── CUSTOMER REVIEWS & RATINGS LIVE SYSTEM ───────────────────────── */}
+        <ReviewList product={product} />
 
         {/* ── RELATED PRODUCTS SHOWCASE ────────────────────────────────────── */}
         {relatedProducts.length > 0 && (

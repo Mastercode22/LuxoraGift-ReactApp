@@ -3,6 +3,7 @@ import { FiHeart, FiMaximize2, FiShoppingCart, FiStar } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
+import ProductRating from "../../components/reviews/ProductRating";
 
 export default function ShopProductCard({
   product,
@@ -153,12 +154,9 @@ export default function ShopProductCard({
 
       {/* Content */}
       <div className={`p-5 ${viewMode === 'compact' ? 'p-4' : 'p-6'}`}>
-        <div className="flex justify-between items-start mb-1">
+        <div className="flex justify-between items-center mb-1.5">
           <p className="text-[#6C4DFF] text-xs font-bold uppercase tracking-wider">{product.brand}</p>
-          <div className="flex items-center gap-1 text-xs">
-            <FiStar className="text-[#D97706] dark:text-[#FFD166] fill-current" size={12} />
-            <span className="font-bold text-ink dark:text-white">{product.rating}</span>
-          </div>
+          <ProductRating rating={product.rating} reviewsCount={product.reviews_count ?? product.reviews ?? 0} size={11} />
         </div>
         <h3 className={`font-bold text-ink dark:text-white group-hover:text-[#6C4DFF] dark:group-hover:text-[#FFD166] transition-colors line-clamp-1 mb-2 ${viewMode === 'compact' ? 'text-base' : 'text-lg'}`}>
           {product.name}

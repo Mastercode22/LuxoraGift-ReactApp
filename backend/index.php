@@ -187,11 +187,25 @@ try {
         case 'reviews':
             require_once __DIR__ . '/controllers/ReviewController.php';
             $rev = new ReviewController();
-            if ($method === 'POST') {
-                if (!$userData) Response::error('Authentication required to review.', 401);
+            if ($action === 'distribution' && ($subAction || $idParam)) {
+                $rev->getDistribution($subAction ?: $idParam);
+            } else if ($action === 'helpful' && $method === 'POST') {
+                $rev->voteHelpful($userData, $body);
+            } else if ($action === 'report' && $method === 'POST') {
+                $rev->reportReview($userData, $body);
+            } else if ($method === 'POST') {
+                if (!$userData) Response::error('Authentication required to submit review.', 401);
                 $rev->addReview($userData, $body);
-            } else if ($action) {
-                $rev->getProductReviews($action);
+            } else if ($method === 'PUT' && ($action || $idParam)) {
+                if (!$userData) Response::error('Authentication required.', 401);
+                $rev->updateReview($userData, $action ?: $idParam, $body);
+            } else if ($method === 'DELETE' && ($action || $idParam)) {
+                if (!$userData) Response::error('Authentication required.', 401);
+                $rev->deleteReview($userData, $action ?: $idParam);
+            } else if ($action || $idParam) {
+                $params = $_GET;
+                if ($userData) $params['current_user_id'] = $userData['id'];
+                $rev->getProductReviews($action ?: $idParam, $params);
             }
             break;
 

@@ -8,7 +8,7 @@ import LiquidMetalButton from "../ui/LiquidMetalButton";
 import { useHomeData } from "../../context/HomeContext";
 
 const ease = [0.22, 1, 0.36, 1];
-const SPEED = 0.004;
+const SPEED = 0.0075;
 
 /* ─── Floating product mini-card for orbit ─── */
 function OrbitCard({ name, price, showCard }) {
@@ -81,7 +81,7 @@ export default function Hero() {
         const depth = Math.sin(a);
         const t     = (depth + 1) / 2;
 
-        const baseSize = (isMobile ? 100 : 150) * (ORBIT_PRODUCTS[i].scale || 1);
+        const baseSize = (isMobile ? 140 : 210) * (ORBIT_PRODUCTS[i].scale || 1);
         const blur     = (1 - t) * (isMobile ? 1.5 : 3);
         const bright   = 0.75 + 0.25 * t;
         const opac     = isMobile ? (0.50 + 0.50 * t) : (0.40 + 0.60 * t);
