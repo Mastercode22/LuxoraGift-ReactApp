@@ -12,12 +12,12 @@ class Database {
     private string $pass;
     private string $charset = 'utf8mb4';
 
-    private function __construct() {
-        // Robust environment variable resolution for Docker/Apache on Render
-        $this->host = $_ENV['DB_HOST'] ?? $_SERVER['DB_HOST'] ?? getenv('DB_HOST') ?: 'bfspwnncixonbbjvacsk-mysql.services.clever-cloud.com';
-        $this->db   = $_ENV['DB_NAME'] ?? $_SERVER['DB_NAME'] ?? getenv('DB_NAME') ?: 'bfspwnncixonbbjvacsk';
-        $this->user = $_ENV['DB_USER'] ?? $_SERVER['DB_USER'] ?? getenv('DB_USER') ?: 'ujfldlejlpjzouho';
-        $this->pass = $_ENV['DB_PASS'] ?? $_SERVER['DB_PASS'] ?? getenv('DB_PASS') ?: 'PfYft6HQOPTBfuv4WyES';
+private function __construct() {
+        // Direct Clever Cloud connection details
+        $this->host = 'bfspwnncixonbbjvacsk-mysql.services.clever-cloud.com';
+        $this->db   = 'bfspwnncixonbbjvacsk';
+        $this->user = 'ujfldlejlpjzouho';
+        $this->pass = 'PfYft6HQOPTBfuv4WyES';
     }
 
     public static function getInstance(): PDO {
