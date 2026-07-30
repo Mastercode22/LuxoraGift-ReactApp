@@ -13,12 +13,12 @@ class Database {
     private string $charset = 'utf8mb4';
 
 private function __construct() {
-        // Direct Clever Cloud connection details
-        $this->host = 'bfspwnncixonbbjvacsk-mysql.services.clever-cloud.com';
-        $this->db   = 'bfspwnncixonbbjvacsk';
-        $this->user = 'ujfldlejlpjzouho';
-        $this->pass = 'NKeXAmfKLHnLpVMtE1bx';
-    }
+    // Direct Clever Cloud connection details
+    $this->host = 'bfspwnncixonbbjvacsk-mysql.services.clever-cloud.com';
+    $this->db   = 'bfspwnncixonbbjvacsk';
+    $this->user = 'ujfldlejlpjzouho';
+    $this->pass = 'NKeXAmfKLHnLpVMtE1bx';
+}
 
     public static function getInstance(): PDO {
         if (self::$instance === null) {
