@@ -6,13 +6,19 @@
 class Database {
     private static ?PDO $instance = null;
 
-    private string $host = '127.0.0.1';
-    private string $db   = 'luxoragift';
-    private string $user = 'root';
-    private string $pass = '';
+    private string $host;
+    private string $db;
+    private string $user;
+    private string $pass;
     private string $charset = 'utf8mb4';
 
-    private function __construct() {}
+    private function __construct() {
+        // Reads from Render environment variables first; falls back to default hosting details
+        $this->host = getenv('DB_HOST') ?: $_ENV['DB_HOST'] ?? 'sql311.infinityfree.com';
+        $this->db   = getenv('DB_NAME') ?: $_ENV['DB_NAME'] ?? 'if0_42537846_luxora';
+        $this->user = getenv('DB_USER') ?: $_ENV['DB_USER'] ?? 'if0_42537846';
+        $this->pass = getenv('DB_PASS') ?: $_ENV['DB_PASS'] ?? '';
+    }
 
     public static function getInstance(): PDO {
         if (self::$instance === null) {
@@ -27,7 +33,7 @@ class Database {
                 self::$instance = new PDO($dsn, $config->user, $config->pass, $options);
                 self::autoSeedIfEmpty(self::$instance);
             } catch (PDOException $e) {
-                // Try creating database if not exists
+                // Try creating database if not exists (for local or permission-enabled servers)
                 try {
                     $rootDsn = "mysql:host={$config->host};charset={$config->charset}";
                     $rootPdo = new PDO($rootDsn, $config->user, $config->pass, $options);
