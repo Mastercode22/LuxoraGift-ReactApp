@@ -17,7 +17,7 @@ private function __construct() {
         $this->host = 'bfspwnncixonbbjvacsk-mysql.services.clever-cloud.com';
         $this->db   = 'bfspwnncixonbbjvacsk';
         $this->user = 'ujfldlejlpjzouho';
-        $this->pass = 'PfYft6HQOPTBfuv4WyES';
+        $this->pass = 'goZkr0FxmEYhnmbUKi9M';
     }
 
     public static function getInstance(): PDO {
