@@ -1,53 +1,37 @@
 <?php
 /**
- * LuxoraGift PDO Database Connection Singleton with Automatic Schema & Seed
+ * LuxoraGift SQLite Database Connection Singleton
  */
 
 class Database {
     private static ?PDO $instance = null;
 
-    private string $host;
-    private string $db;
-    private string $user;
-    private string $pass;
-    private string $charset = 'utf8mb4';
-
-private function __construct() {
-    // Direct Clever Cloud connection details
-    $this->host = 'bfspwnncixonbbjvacsk-mysql.services.clever-cloud.com';
-    $this->db   = 'bfspwnncixonbbjvacsk';
-    $this->user = 'ujfldlejlpjzouho';
-    $this->pass = 'NKeXAmfKLHnLpVMtE1bx';
-}
+    private function __construct() {}
 
     public static function getInstance(): PDO {
         if (self::$instance === null) {
-            $config = new self();
-            $dsn = "mysql:host={$config->host};dbname={$config->db};charset={$config->charset}";
-            $options = [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES   => false,
-            ];
             try {
-                self::$instance = new PDO($dsn, $config->user, $config->pass, $options);
+                // Store database file in a writable directory
+                $dbPath = __DIR__ . '/../database/app.sqlite';
+                $dbDir  = dirname($dbPath);
+
+                if (!file_exists($dbDir)) {
+                    mkdir($dbDir, 0777, true);
+                }
+
+                // Connect to SQLite
+                self::$instance = new PDO("sqlite:" . $dbPath);
+                self::$instance->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                self::$instance->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+
                 self::autoSeedIfEmpty(self::$instance);
             } catch (PDOException $e) {
-                // Try creating database if non-existent (for local development or elevated DB users)
-                try {
-                    $rootDsn = "mysql:host={$config->host};charset={$config->charset}";
-                    $rootPdo = new PDO($rootDsn, $config->user, $config->pass, $options);
-                    $rootPdo->exec("CREATE DATABASE IF NOT EXISTS `{$config->db}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-                    self::$instance = new PDO($dsn, $config->user, $config->pass, $options);
-                    self::autoSeedIfEmpty(self::$instance);
-                } catch (PDOException $e2) {
-                    http_response_code(500);
-                    echo json_encode([
-                        'success' => false,
-                        'message' => 'Database connection failed: ' . $e2->getMessage()
-                    ]);
-                    exit;
-                }
+                http_response_code(500);
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Database connection failed: ' . $e->getMessage()
+                ]);
+                exit;
             }
         }
         return self::$instance;
@@ -56,9 +40,9 @@ private function __construct() {
     private static function autoSeedIfEmpty(PDO $pdo): void {
         try {
             // Check if products table exists
-            $checkTable = $pdo->query("SHOW TABLES LIKE 'products'")->fetch();
+            $checkTable = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name='products'")->fetch();
+            
             if (!$checkTable) {
-                // Execute schema.sql
                 $schemaFile = __DIR__ . '/../database/schema.sql';
                 if (file_exists($schemaFile)) {
                     $sql = file_get_contents($schemaFile);
@@ -66,7 +50,7 @@ private function __construct() {
                 }
             }
 
-            // Check if products count is 0 — seed if empty
+            // Seed products if empty
             $count = (int)$pdo->query("SELECT COUNT(*) FROM products")->fetchColumn();
             if ($count === 0) {
                 $seedFile = __DIR__ . '/../database/seed.sql';
@@ -76,7 +60,7 @@ private function __construct() {
                 }
             }
         } catch (Exception $e) {
-            // Ignore auto-seed errors silently
+            // Silently handle seed errors
         }
     }
 }
