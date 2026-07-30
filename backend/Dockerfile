@@ -9,7 +9,8 @@ RUN a2enmod rewrite
 
 COPY . /var/www/html/
 
-# Grant write permissions for SQLite database creation
-RUN chmod -R 777 /var/www/html/backend/database/
+# Create directory first, then set permissions
+RUN mkdir -p /var/www/html/backend/database/ \
+    && chmod -R 777 /var/www/html/backend/database/
 
 EXPOSE 80
