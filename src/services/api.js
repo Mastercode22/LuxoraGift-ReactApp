@@ -1,12 +1,11 @@
 /**
  * LuxoraGift REST API Client
- * Connects to PHP + MySQL backend via XAMPP or PHP built-in server
  */
 
-// ── Ordered list of backend candidates ──────────────────────────────────────
-// The app tries each URL in order until one responds. XAMPP paths first
-// since Database.php connects to 127.0.0.1 MySQL (XAMPP).
-const API_CANDIDATES = [
+// 1. Get backend URL from Vite env variables, or fallback to localhost during local dev
+const LIVE_API_URL = import.meta.env.VITE_API_BASE_URL;
+
+const LOCAL_CANDIDATES = [
   'http://localhost/luxoraGift/backend/index.php',
   'http://localhost/LuxoraGift/backend/index.php',
   'http://localhost/luxoragift/backend/index.php',
@@ -18,17 +17,16 @@ let resolvedBase = null;
 let resolving = false;
 let resolveWaiters = [];
 
-// ── Probe a single candidate with a 4-second timeout ────────────────────────
+// Probe helper for local dev
 async function probe(base) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 4000);
+  const timer = setTimeout(() => ctrl.abort(), 2000); // reduced to 2s for faster load
   try {
     const res = await fetch(`${base}?route=health`, {
       method: 'GET',
       signal: ctrl.signal,
     });
     clearTimeout(timer);
-    // Any non-network response (even 404 from our PHP) means the server is there
     if (res.status < 600) return base;
   } catch {
     clearTimeout(timer);
@@ -36,31 +34,36 @@ async function probe(base) {
   return null;
 }
 
-// ── Resolve the working backend URL (cached after first call) ─────────────────
+// Resolve backend URL
 async function resolveBase() {
   if (resolvedBase) return resolvedBase;
 
-  // Deduplicate concurrent callers — queue them until resolution finishes
+  // IF deployed to production (or env variable is defined), use it directly!
+  if (LIVE_API_URL) {
+    resolvedBase = LIVE_API_URL;
+    return resolvedBase;
+  }
+
+  // Deduplicate concurrent callers for local probing
   if (resolving) {
     return new Promise((resolve) => resolveWaiters.push(resolve));
   }
 
   resolving = true;
 
-  for (const candidate of API_CANDIDATES) {
+  // Fallback probing for XAMPP / local development
+  for (const candidate of LOCAL_CANDIDATES) {
     const result = await probe(candidate);
     if (result) {
       resolvedBase = result;
-      console.log("[Luxora API] Resolved base URL to:", resolvedBase);
+      console.log("[Luxora API] Resolved local base URL to:", resolvedBase);
       break;
-    } else {
-      console.warn("[Luxora API] Candidate failed or timed out:", candidate);
     }
   }
 
   if (!resolvedBase) {
-    resolvedBase = API_CANDIDATES[0];
-    console.error("[Luxora API] All candidates failed. Falling back to default:", resolvedBase);
+    resolvedBase = LOCAL_CANDIDATES[0];
+    console.warn("[Luxora API] Local server offline. Defaulting to:", resolvedBase);
   }
 
   resolving = false;
@@ -69,7 +72,6 @@ async function resolveBase() {
 
   return resolvedBase;
 }
-
 
 // ── Token helpers ─────────────────────────────────────────────────────────────
 function getToken() {
@@ -90,7 +92,6 @@ async function request(endpoint, options = {}) {
     ...options.headers,
   };
 
-  // Browser sets Content-Type + boundary automatically for FormData
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
   }
