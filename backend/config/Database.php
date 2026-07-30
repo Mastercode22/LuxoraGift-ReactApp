@@ -13,11 +13,11 @@ class Database {
     private string $charset = 'utf8mb4';
 
     private function __construct() {
-        // Reads from Render environment variables first; falls back to default hosting details
-        $this->host = getenv('DB_HOST') ?: $_ENV['DB_HOST'] ?? 'sql311.infinityfree.com';
-        $this->db   = getenv('DB_NAME') ?: $_ENV['DB_NAME'] ?? 'if0_42537846_luxora';
-        $this->user = getenv('DB_USER') ?: $_ENV['DB_USER'] ?? 'if0_42537846';
-        $this->pass = getenv('DB_PASS') ?: $_ENV['DB_PASS'] ?? '';
+        // Robust environment variable resolution for Docker/Apache on Render
+        $this->host = $_ENV['DB_HOST'] ?? $_SERVER['DB_HOST'] ?? getenv('DB_HOST') ?: 'bfspwnncixonbbjvacsk-mysql.services.clever-cloud.com';
+        $this->db   = $_ENV['DB_NAME'] ?? $_SERVER['DB_NAME'] ?? getenv('DB_NAME') ?: 'bfspwnncixonbbjvacsk';
+        $this->user = $_ENV['DB_USER'] ?? $_SERVER['DB_USER'] ?? getenv('DB_USER') ?: 'ujfldlejlpjzouho';
+        $this->pass = $_ENV['DB_PASS'] ?? $_SERVER['DB_PASS'] ?? getenv('DB_PASS') ?: 'PfYft6HQOPTBfuv4WyES';
     }
 
     public static function getInstance(): PDO {
@@ -33,7 +33,7 @@ class Database {
                 self::$instance = new PDO($dsn, $config->user, $config->pass, $options);
                 self::autoSeedIfEmpty(self::$instance);
             } catch (PDOException $e) {
-                // Try creating database if not exists (for local or permission-enabled servers)
+                // Try creating database if non-existent (for local development or elevated DB users)
                 try {
                     $rootDsn = "mysql:host={$config->host};charset={$config->charset}";
                     $rootPdo = new PDO($rootDsn, $config->user, $config->pass, $options);
